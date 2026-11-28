@@ -1,5 +1,6 @@
 package domainmodel;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +30,15 @@ public class SwimmingClub {
         }
         return null;
     }
+
+    public int calculateExpectedAnnualIncome(LocalDate date) {
+        int total = 0;
+        for (Member member : members) {
+            total += MembershipFee.calculate(member, date);
+        }
+        return total;
+    }
+
     // Getters
     public List<Member> getMembers() {
         return members;

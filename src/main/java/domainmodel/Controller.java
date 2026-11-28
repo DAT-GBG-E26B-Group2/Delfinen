@@ -31,6 +31,10 @@ public class Controller {
         return swimmingClub.findMember(memberId);
     }
 
+    public int getExpectedAnnualIncome() {
+        return swimmingClub.calculateExpectedAnnualIncome(LocalDate.now());
+    }
+
     public int calculateFee(Member member) {
         return MembershipFee.calculate(member, LocalDate.now());
     }
