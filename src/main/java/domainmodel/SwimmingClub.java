@@ -21,7 +21,14 @@ public class SwimmingClub {
         this.payments = new ArrayList<>();
         this.nextMemberId = 1;
     }
-
+    public Member findMember(int memberId) {
+        for (Member member : members) {
+            if (member.getMemberId() == memberId) {
+                return member;
+            }
+        }
+        return null;
+    }
     // Getters
     public List<Member> getMembers() {
         return members;
