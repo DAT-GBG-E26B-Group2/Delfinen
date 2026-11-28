@@ -28,12 +28,7 @@ public class Controller {
     }
 
     public Member findMember(int memberId) {
-        for (Member member : swimmingClub.getMembers()) {
-            if (member.getMemberId() == memberId) {
-                return member;
-            }
-        }
-        return null;
+        return swimmingClub.findMember(memberId);
     }
 
     public int calculateFee(Member member) {
