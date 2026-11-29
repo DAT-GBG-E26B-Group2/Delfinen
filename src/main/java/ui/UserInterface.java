@@ -110,7 +110,9 @@ public class UserInterface {
 
             switch (choice) {
                 case "1" -> showMembershipFeeMenu();
-                case "2", "3", "4" -> showNotImplemented();
+                case "2" -> System.out.println("Forventet årlig kontingentindtægt: "
+                        + controller.getExpectedAnnualIncome() + " kr.");
+                case "3", "4" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
