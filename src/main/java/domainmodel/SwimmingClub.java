@@ -39,6 +39,36 @@ public class SwimmingClub {
         return total;
     }
 
+    private Payment findPayment(int memberId, int year) {
+        for (Payment payment : payments) {
+            if (payment.getMemberId() == memberId && payment.getYear() == year) {
+                return payment;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasPaid(int memberId, int year) {
+        Payment payment = findPayment(memberId, year);
+        return payment != null && payment.isPaid();
+    }
+
+    public boolean registerPayment(int memberId, int year) {
+        if (findMember(memberId) == null) {
+            throw new IllegalArgumentException("Der er intet medlem med nummer " + memberId + ".");
+        }
+        Payment payment = findPayment(memberId, year);
+        if (payment == null) {
+            payments.add(new Payment(memberId, year, true));
+            return true;
+        }
+        if (payment.isPaid()) {
+            return false;
+        }
+        payment.setPaid(true);
+        return true;
+    }
+
     // Getters
     public List<Member> getMembers() {
         return members;

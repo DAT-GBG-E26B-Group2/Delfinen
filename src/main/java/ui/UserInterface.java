@@ -102,6 +102,7 @@ public class UserInterface {
             System.out.println("2. Vis forventet indtægt");
             System.out.println("3. Registrer betaling");
             System.out.println("4. Vis medlemmer i restance");
+            System.out.println("5. Se betalingsstatus");
             System.out.println();
             System.out.println("0. Tilbage");
             showFooter();
@@ -112,11 +113,37 @@ public class UserInterface {
                 case "1" -> showMembershipFeeMenu();
                 case "2" -> System.out.println("Forventet årlig kontingentindtægt: "
                         + controller.getExpectedAnnualIncome() + " kr.");
-                case "3", "4" -> showNotImplemented();
+                case "3" -> registerPayment();
+                case "4" -> showNotImplemented();
+                case "5" -> showPaymentStatus();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
+    }
+
+    private void registerPayment() {
+        int id = readInt("Medlemsnummer: ");
+        try {
+            if (controller.registerPayment(id)) {
+                System.out.println("Betaling registreret for i år.");
+            } else {
+                System.out.println("Medlemmet har allerede betalt for i år.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void showPaymentStatus() {
+        int id = readInt("Medlemsnummer: ");
+        Member member = controller.findMember(id);
+        if (member == null) {
+            System.out.println("Der er intet medlem med nummer " + id + ".");
+            return;
+        }
+        String status = controller.hasPaid(id) ? "Betalt" : "Ubetalt";
+        System.out.println(member.getName() + " – kontingent i år: " + status);
     }
 
     private void showMembershipFeeMenu() {
