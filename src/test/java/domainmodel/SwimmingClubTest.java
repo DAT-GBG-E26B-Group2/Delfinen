@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.List;
 
 class SwimmingClubTest {
     private final SwimmingClub club = new SwimmingClub();
@@ -77,5 +78,20 @@ class SwimmingClubTest {
         assertThrows(IllegalArgumentException.class,
                 () -> club.registerPayment(99, date.getYear()));
         assertTrue(club.getPayments().isEmpty());
+    }
+
+    @Test
+    void arrearsUseOnlyPaymentsForTheRequestedYear() {
+        addActiveMember(1);
+        Member lastYearOnly = addActiveMember(2);
+        Member unpaid = addActiveMember(3);
+        int year = date.getYear();
+        club.registerPayment(1, year);
+        club.registerPayment(2, year - 1);
+        club.getPayments().add(new Payment(3, year, false));
+        assertEquals(List.of(lastYearOnly, unpaid), club.getMembersInArrears(year));
+        club.registerPayment(2, year);
+        club.registerPayment(3, year);
+        assertTrue(club.getMembersInArrears(year).isEmpty());
     }
 }

@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.List;
 import java.util.Scanner;
 
 public class UserInterface {
@@ -114,7 +115,7 @@ public class UserInterface {
                 case "2" -> System.out.println("Forventet årlig kontingentindtægt: "
                         + controller.getExpectedAnnualIncome() + " kr.");
                 case "3" -> registerPayment();
-                case "4" -> showNotImplemented();
+                case "4" -> showMembersInArrears();
                 case "5" -> showPaymentStatus();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
@@ -144,6 +145,18 @@ public class UserInterface {
         }
         String status = controller.hasPaid(id) ? "Betalt" : "Ubetalt";
         System.out.println(member.getName() + " – kontingent i år: " + status);
+    }
+
+    private void showMembersInArrears() {
+        List<Member> members = controller.getMembersInArrears();
+        if (members.isEmpty()) {
+            System.out.println("Ingen medlemmer mangler at betale for i år.");
+            return;
+        }
+        System.out.println("Medlemmer der mangler at betale for i år:");
+        for (Member member : members) {
+            System.out.println(member.getMemberId() + " – " + member.getName());
+        }
     }
 
     private void showMembershipFeeMenu() {

@@ -69,6 +69,16 @@ public class SwimmingClub {
         return true;
     }
 
+    public List<Member> getMembersInArrears(int year) {
+        List<Member> result = new ArrayList<>();
+        for (Member member : members) {
+            if (!hasPaid(member.getMemberId(), year)) {
+                result.add(member);
+            }
+        }
+        return result;
+    }
+
     // Getters
     public List<Member> getMembers() {
         return members;
