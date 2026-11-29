@@ -31,6 +31,14 @@ public class Controller {
         return swimmingClub.findMember(memberId);
     }
 
+    public boolean registerPayment(int memberId) {
+        return swimmingClub.registerPayment(memberId, LocalDate.now().getYear());
+    }
+
+    public boolean hasPaid(int memberId) {
+        return swimmingClub.hasPaid(memberId, LocalDate.now().getYear());
+    }
+
     public int getExpectedAnnualIncome() {
         return swimmingClub.calculateExpectedAnnualIncome(LocalDate.now());
     }
