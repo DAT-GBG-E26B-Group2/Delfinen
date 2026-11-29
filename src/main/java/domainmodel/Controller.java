@@ -5,6 +5,7 @@ import domainmodel.enums.MembershipStatus;
 
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
+import java.util.List;
 
 public class Controller {
     private final SwimmingClub swimmingClub;
@@ -37,6 +38,10 @@ public class Controller {
 
     public boolean hasPaid(int memberId) {
         return swimmingClub.hasPaid(memberId, LocalDate.now().getYear());
+    }
+
+    public List<Member> getMembersInArrears() {
+        return swimmingClub.getMembersInArrears(LocalDate.now().getYear());
     }
 
     public int getExpectedAnnualIncome() {
