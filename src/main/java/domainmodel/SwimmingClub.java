@@ -1,5 +1,6 @@
 package domainmodel;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +21,62 @@ public class SwimmingClub {
         this.members = new ArrayList<>();
         this.payments = new ArrayList<>();
         this.nextMemberId = 1;
+    }
+    public Member findMember(int memberId) {
+        for (Member member : members) {
+            if (member.getMemberId() == memberId) {
+                return member;
+            }
+        }
+        return null;
+    }
+
+    public int calculateExpectedAnnualIncome(LocalDate date) {
+        int total = 0;
+        for (Member member : members) {
+            total += MembershipFee.calculate(member, date);
+        }
+        return total;
+    }
+
+    private Payment findPayment(int memberId, int year) {
+        for (Payment payment : payments) {
+            if (payment.getMemberId() == memberId && payment.getYear() == year) {
+                return payment;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasPaid(int memberId, int year) {
+        Payment payment = findPayment(memberId, year);
+        return payment != null && payment.isPaid();
+    }
+
+    public boolean registerPayment(int memberId, int year) {
+        if (findMember(memberId) == null) {
+            throw new IllegalArgumentException("Der er intet medlem med nummer " + memberId + ".");
+        }
+        Payment payment = findPayment(memberId, year);
+        if (payment == null) {
+            payments.add(new Payment(memberId, year, true));
+            return true;
+        }
+        if (payment.isPaid()) {
+            return false;
+        }
+        payment.setPaid(true);
+        return true;
+    }
+
+    public List<Member> getMembersInArrears(int year) {
+        List<Member> result = new ArrayList<>();
+        for (Member member : members) {
+            if (!hasPaid(member.getMemberId(), year)) {
+                result.add(member);
+            }
+        }
+        return result;
     }
 
     // Getters
