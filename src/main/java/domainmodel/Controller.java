@@ -1,17 +1,23 @@
 package domainmodel;
 
 import datasource.FileHandler;
+import domainmodel.enums.MembershipStatus;
 
 import java.io.FileNotFoundException;
+import java.time.LocalDate;
+import java.util.List;
 
 public class Controller {
-
-    private SwimmingClub swimmingClub;
-    private FileHandler fileHandler;
+    private final SwimmingClub swimmingClub;
+    private final FileHandler fileHandler;
 
     public Controller() {
-        swimmingClub = new SwimmingClub();
-        fileHandler = new FileHandler(
+        this(new SwimmingClub());
+    }
+
+    public Controller(SwimmingClub swimmingClub) {
+        this.swimmingClub = swimmingClub;
+        this.fileHandler = new FileHandler(
                 "data/members.csv",
                 "data/payments.csv"
         );
@@ -25,5 +31,33 @@ public class Controller {
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
         fileHandler.saveMembers(swimmingClub);
+    }
+
+    public Member findMember(int memberId) {
+        return swimmingClub.findMember(memberId);
+    }
+
+    public boolean registerPayment(int memberId) {
+        return swimmingClub.registerPayment(memberId, LocalDate.now().getYear());
+    }
+
+    public boolean hasPaid(int memberId) {
+        return swimmingClub.hasPaid(memberId, LocalDate.now().getYear());
+    }
+
+    public List<Member> getMembersInArrears() {
+        return swimmingClub.getMembersInArrears(LocalDate.now().getYear());
+    }
+
+    public int getExpectedAnnualIncome() {
+        return swimmingClub.calculateExpectedAnnualIncome(LocalDate.now());
+    }
+
+    public int calculateFee(Member member) {
+        return MembershipFee.calculate(member, LocalDate.now());
+    }
+
+    public int calculateFee(MembershipStatus status, LocalDate birthDate) {
+        return MembershipFee.calculate(status, birthDate, LocalDate.now());
     }
 }

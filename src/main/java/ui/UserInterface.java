@@ -1,31 +1,43 @@
 package ui;
 
 import domainmodel.Controller;
+import domainmodel.Member;
+import domainmodel.enums.MembershipStatus;
 
 import java.io.FileNotFoundException;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.List;
 import java.util.Scanner;
 
 public class UserInterface {
 
-    private final Scanner scanner;
-    private final Controller controller;
-
-    // ANSI color codes
     private static final String RESET = "\u001B[0m";
     private static final String GREEN = "\u001B[32m";
     private static final String BLUE = "\u001B[34m";
     private static final String RED = "\u001B[31m";
     private static final String YELLOW = "\u001B[33m";
 
-    // Constructor
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                    .withResolverStyle(ResolverStyle.STRICT);
+
+    private final Scanner scanner;
+    private final Controller controller;
+
     public UserInterface() {
-        scanner = new Scanner(System.in);
-        controller = new Controller();
+        this(new Controller());
     }
 
-    // Starts the application
-    public void start() {
+    public UserInterface(Controller controller) {
+        this.controller = controller;
+        this.scanner = new Scanner(System.in);
+    }
 
+    public void start() {
         if (!loadData()) {
             return;
         }
@@ -33,10 +45,8 @@ public class UserInterface {
         boolean running = true;
 
         while (running) {
-
             showMainMenu();
-
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1" -> showChairmanMenu();
@@ -53,9 +63,7 @@ public class UserInterface {
         }
     }
 
-    // Displays the main menu
     private void showMainMenu() {
-
         showHeader("DELFINEN");
         System.out.println("1. Formand");
         System.out.println("2. Kasserer");
@@ -63,72 +71,173 @@ public class UserInterface {
         System.out.println();
         System.out.println("0. Afslut");
         showFooter();
-        System.out.print("Vælg en mulighed: ");
     }
 
-    // Displays the chairman menu
     private void showChairmanMenu() {
-
         boolean running = true;
 
         while (running) {
-
             showHeader("FORMAND");
             System.out.println("1. Opret medlem");
             System.out.println("2. Vis alle medlemmer");
             System.out.println();
             System.out.println("0. Tilbage");
             showFooter();
-            System.out.print("Vælg en mulighed: ");
 
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> showNotImplemented();
-                case "2" -> showNotImplemented();
+                case "1", "2" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
     }
 
-    // Displays the treasurer menu
     private void showTreasurerMenu() {
-
         boolean running = true;
 
         while (running) {
-
             showHeader("KASSERER");
             System.out.println("1. Beregn kontingent");
             System.out.println("2. Vis forventet indtægt");
             System.out.println("3. Registrer betaling");
             System.out.println("4. Vis medlemmer i restance");
+            System.out.println("5. Se betalingsstatus");
             System.out.println();
             System.out.println("0. Tilbage");
             showFooter();
-            System.out.print("Vælg en mulighed: ");
 
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> showNotImplemented();
-                case "2" -> showNotImplemented();
-                case "3" -> showNotImplemented();
-                case "4" -> showNotImplemented();
+                case "1" -> showMembershipFeeMenu();
+                case "2" -> System.out.println("Forventet årlig kontingentindtægt: "
+                        + controller.getExpectedAnnualIncome() + " kr.");
+                case "3" -> registerPayment();
+                case "4" -> showMembersInArrears();
+                case "5" -> showPaymentStatus();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
     }
 
-    // Displays the coach menu
-    private void showCoachMenu() {
+    private void registerPayment() {
+        int id = readInt("Medlemsnummer: ");
+        try {
+            if (controller.registerPayment(id)) {
+                System.out.println("Betaling registreret for i år.");
+            } else {
+                System.out.println("Medlemmet har allerede betalt for i år.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 
+    private void showPaymentStatus() {
+        int id = readInt("Medlemsnummer: ");
+        Member member = controller.findMember(id);
+        if (member == null) {
+            System.out.println("Der er intet medlem med nummer " + id + ".");
+            return;
+        }
+        String status = controller.hasPaid(id) ? "Betalt" : "Ubetalt";
+        System.out.println(member.getName() + " – kontingent i år: " + status);
+    }
+
+    private void showMembersInArrears() {
+        List<Member> members = controller.getMembersInArrears();
+        if (members.isEmpty()) {
+            System.out.println("Ingen medlemmer mangler at betale for i år.");
+            return;
+        }
+        System.out.println("Medlemmer der mangler at betale for i år:");
+        for (Member member : members) {
+            System.out.println(member.getMemberId() + " – " + member.getName());
+        }
+    }
+
+    private void showMembershipFeeMenu() {
         boolean running = true;
 
         while (running) {
+            showHeader("KONTINGENT");
+            System.out.println("1. Se kontingent for et medlemsnummer");
+            System.out.println("2. Beregn kontingent ud fra status og fødselsdato");
+            System.out.println();
+            System.out.println("0. Tilbage");
+            showFooter();
 
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> showMemberFee();
+                case "2" -> calculateFee();
+                case "0" -> running = false;
+                default -> showInvalidChoice();
+            }
+        }
+    }
+
+    private void showMemberFee() {
+        int id = readInt("Medlemsnummer: ");
+        Member member = controller.findMember(id);
+
+        if (member == null) {
+            System.out.println("Der er intet medlem med nummer " + id + ".");
+            return;
+        }
+
+        int fee = controller.calculateFee(member);
+        System.out.println("Kontingent for " + member.getName()
+                + ": " + fee + " kr. om året.");
+    }
+
+    private void calculateFee() {
+        int choice = readInt("1. Aktiv  2. Passiv: ");
+
+        while (choice != 1 && choice != 2) {
+            choice = readInt("Vælg 1 for aktiv eller 2 for passiv: ");
+        }
+
+        MembershipStatus status = choice == 1
+                ? MembershipStatus.ACTIVE
+                : MembershipStatus.PASSIVE;
+
+        while (true) {
+            System.out.print("Fødselsdato (dd-mm-åååå): ");
+
+            try {
+                LocalDate birthDate = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+                int fee = controller.calculateFee(status, birthDate);
+                System.out.println("Kontingent: " + fee + " kr. om året.");
+                return;
+            } catch (DateTimeParseException e) {
+                System.out.println("Ugyldig dato. Skriv fx 24-11-2008.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private int readInt(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Skriv et helt tal.");
+            }
+        }
+    }
+
+    private void showCoachMenu() {
+        boolean running = true;
+
+        while (running) {
             showHeader("TRÆNER");
             System.out.println("1. Vis svømmehold");
             System.out.println("2. Registrer træningstid");
@@ -138,74 +247,58 @@ public class UserInterface {
             System.out.println();
             System.out.println("0. Tilbage");
             showFooter();
-            System.out.print("Vælg en mulighed: ");
 
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> showNotImplemented();
-                case "2" -> showNotImplemented();
-                case "3" -> showNotImplemented();
-                case "4" -> showNotImplemented();
-                case "5" -> showNotImplemented();
+                case "1", "2", "3", "4", "5" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
     }
 
-    // Displays a colored menu header
     private void showHeader(String title) {
         System.out.println();
         System.out.println(GREEN + "========== " + title + " ==========" + RESET);
         System.out.println();
     }
 
-    // Displays a colored menu footer
     private void showFooter() {
         System.out.println();
         System.out.println(GREEN + "================================" + RESET);
         System.out.print("Vælg en mulighed: ");
     }
 
-    // Loads data when the application starts
     private boolean loadData() {
-
         try {
             controller.loadData();
             System.out.println(BLUE + "Data er indlæst." + RESET);
             return true;
-
         } catch (FileNotFoundException e) {
             System.out.println(RED + "Kunne ikke indlæse data." + RESET);
-
-        } catch (IllegalArgumentException | java.time.DateTimeException e) {
+        } catch (IllegalArgumentException | DateTimeException e) {
             System.out.println(RED + "Datafilen indeholder ugyldige oplysninger." + RESET);
         }
 
         return false;
     }
 
-    // Saves data before the application closes
     private boolean saveData() {
-
         try {
             controller.saveData();
             System.out.println(BLUE + "Data er gemt." + RESET);
             return true;
-
         } catch (FileNotFoundException e) {
             System.out.println(RED + "Kunne ikke gemme data." + RESET);
             return false;
         }
     }
 
-    // Displays an invalid choice message
     private void showInvalidChoice() {
         System.out.println(RED + "Ugyldigt valg. Prøv igen." + RESET);
     }
 
-    // Displays a message for unfinished features
     private void showNotImplemented() {
         System.out.println(YELLOW + "Funktionen er ikke implementeret endnu." + RESET);
     }
