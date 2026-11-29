@@ -39,4 +39,18 @@ public class SwimmingClub {
     public void setNextMemberId(int nextMemberId) {
         this.nextMemberId = nextMemberId;
     }
+
+    // Find members with id
+    public Member findMemberById(int memberId){
+        for (Member member : members) {
+            if(member.getMemberId() == memberId) {
+                return member;
+            }
+        }
+        return null;
+    }
+    // Remove member from list via id
+    public void removeMember(int memberId){
+        members.remove(findMemberById(memberId));
+    }
 }

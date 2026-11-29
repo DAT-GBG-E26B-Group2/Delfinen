@@ -61,4 +61,26 @@ public class Member {
     public Set<Discipline> getDisciplines() {
         return disciplines;
     }
+
+    //Setters
+    public void setName(String name) {
+        this.name = name;
+    }
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+    public void setMembershipStatus(MembershipStatus membershipStatus) {
+        this.membershipStatus = membershipStatus;
+    }
+    public void setMemberType(MemberType memberType) {
+        this.memberType = memberType;
+    }
+    public void addDisciplines(Discipline discipline) {
+        this.disciplines.add(discipline);
+    }
+    public void removeDisciplines(Discipline discipline) {
+        this.disciplines.remove(discipline);
+    }
+
+
 }
