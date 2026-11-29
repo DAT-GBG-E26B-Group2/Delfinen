@@ -26,11 +26,13 @@ public class Controller {
     // Loads member data from the file
     public void loadData() throws FileNotFoundException {
         fileHandler.loadMembers(swimmingClub);
+        fileHandler.loadPayments(swimmingClub);
     }
 
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
         fileHandler.saveMembers(swimmingClub);
+        fileHandler.savePayments(swimmingClub);
     }
 
     public Member findMember(int memberId) {
