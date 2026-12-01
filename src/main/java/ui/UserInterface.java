@@ -302,4 +302,16 @@ public class UserInterface {
     private void showNotImplemented() {
         System.out.println(YELLOW + "Funktionen er ikke implementeret endnu." + RESET);
     }
+
+    // Formats seconds as minutes, seconds and hundredths
+    private String formatTime(double time) {
+        long totalHundredths = Math.round(time * 100);
+
+        long minutes = totalHundredths / 6000;
+        long seconds = (totalHundredths / 100) % 60;
+        long hundredths = totalHundredths % 100;
+
+        return String.format("%02d:%02d.%02d",
+                minutes, seconds, hundredths);
+    }
 }
