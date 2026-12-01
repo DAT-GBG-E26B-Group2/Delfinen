@@ -18,9 +18,10 @@ Projektet udvikles med fokus på objektorienteret programmering, samarbejde, Scr
 ## Projektgruppe
 
 | Fornavn | GitHub-brugernavn |
-|---|---|
-| Dainis | DainisM |
-| Mathis | Mazze0 |
+|---------|-------------------|
+| Dainis  | DainisM           |
+| Mathis  | Mazze0            |
+| Cennet  | Rosaxyz           |
 
 
 ## Teknologier
