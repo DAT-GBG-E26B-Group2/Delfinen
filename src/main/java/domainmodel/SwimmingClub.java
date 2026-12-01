@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-//Manages the swimming club's members and payments.
+//Manages the swimming club's members, payments and swimming results.
 public class SwimmingClub {
 
     // Stores all registered members
@@ -13,6 +13,12 @@ public class SwimmingClub {
     // Stores membership payments
     private final List<Payment> payments;
 
+    // Stores the best training results
+    private final List<TrainingResult> trainingResults;
+
+    // Stores all competition results
+    private final List<CompetitionResult> competitionResults;
+
     // Keeps track of the next available member ID
     private int nextMemberId;
 
@@ -20,6 +26,8 @@ public class SwimmingClub {
     public SwimmingClub() {
         this.members = new ArrayList<>();
         this.payments = new ArrayList<>();
+        this.trainingResults = new ArrayList<>();
+        this.competitionResults = new ArrayList<>();
         this.nextMemberId = 1;
     }
     public Member findMember(int memberId) {
@@ -86,6 +94,14 @@ public class SwimmingClub {
 
     public List<Payment> getPayments() {
         return payments;
+    }
+
+    public List<TrainingResult> getTrainingResults() {
+        return trainingResults;
+    }
+
+    public List<CompetitionResult> getCompetitionResults() {
+        return competitionResults;
     }
 
     public int getNextMemberId() {
