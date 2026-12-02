@@ -2,6 +2,9 @@ package domainmodel;
 
 import domainmodel.enums.MemberType;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.enums.AgeGroup;
+import domainmodel.enums.Discipline;
+
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,5 +96,76 @@ class SwimmingClubTest {
         club.registerPayment(2, year);
         club.registerPayment(3, year);
         assertTrue(club.getMembersInArrears(year).isEmpty());
+    }
+
+    //Check that we have Junior and Senior teams
+    @Test
+    void swimmingTeamsAreSeparatedByAgeGroup() {
+        Member junior = new Member(
+                1, "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE
+        );
+
+        Member senior = new Member(
+                2, "Peter Hansen",
+                LocalDate.now().minusYears(18),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE
+        );
+
+        junior.getDisciplines().add(Discipline.CRAWL);
+        senior.getDisciplines().add(Discipline.BUTTERFLY);
+
+        club.getMembers().add(junior);
+        club.getMembers().add(senior);
+
+        assertEquals(
+                List.of(junior),
+                club.getSwimmingTeam(AgeGroup.JUNIOR)
+        );
+
+        assertEquals(
+                List.of(senior),
+                club.getSwimmingTeam(AgeGroup.SENIOR)
+        );
+    }
+
+    //Check that recreational members are excluded
+    @Test
+    void recreationalMembersAreExcludedFromSwimmingTeams() {
+        Member member = new Member(
+                1, "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL
+        );
+
+        club.getMembers().add(member);
+
+        assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
+        assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
+    }
+
+    @Test
+    void passiveMembersAreExcludedFromSwimmingTeams() {
+        Member member = new Member(
+                1, "Peter Hansen",
+                LocalDate.now().minusYears(25),
+                MembershipStatus.PASSIVE,
+                null
+        );
+
+        club.getMembers().add(member);
+
+        assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
+        assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
+    }
+
+    @Test
+    void emptyClubHasEmptySwimmingTeams() {
+        assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
+        assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
     }
 }
