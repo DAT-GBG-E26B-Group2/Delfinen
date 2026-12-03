@@ -2,6 +2,7 @@ package domainmodel;
 
 import datasource.FileHandler;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.enums.AgeGroup;
 
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
@@ -67,5 +68,9 @@ public class Controller {
 
     public int calculateFee(MembershipStatus status, LocalDate birthDate) {
         return MembershipFee.calculate(status, birthDate, LocalDate.now());
+    }
+
+    public List<Member> getSwimmingTeam(AgeGroup ageGroup) {
+        return swimmingClub.getSwimmingTeam(ageGroup);
     }
 }
