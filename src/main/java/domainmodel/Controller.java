@@ -38,10 +38,6 @@ public class Controller {
         fileHandler.savePayments(swimmingClub);
     }
 
-    // Finds members via id
-    public Member findMemberById(int memberId) {
-        return swimmingClub.findMemberById(memberId);
-    }
 
     // Removes members via id
     public void removeMember(int memberId) throws FileNotFoundException {
@@ -51,7 +47,7 @@ public class Controller {
 
     // Edits member's name
     public void editMemberName(int memberId, String name) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.setName(name);
             saveData();
@@ -60,7 +56,7 @@ public class Controller {
 
     // Edits member's date of birth
     public void editDateOfBirth(int memberId, LocalDate dateOfBirth) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.setDateOfBirth(dateOfBirth);
             saveData();
@@ -69,7 +65,7 @@ public class Controller {
 
     // Edits member's membership status
     public void editMembershipStatus(int memberId, MembershipStatus membershipStatus) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.setMembershipStatus(membershipStatus);
             saveData();
@@ -78,7 +74,7 @@ public class Controller {
 
     // Edits member's member type
     public void editMembertype(int memberId, MemberType memberType) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.setMemberType(memberType);
             saveData();
@@ -87,7 +83,7 @@ public class Controller {
 
     // Adds member discipline
     public void addMemberDiscipline(int memberId, Discipline discipline) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.addDisciplines(discipline);
             saveData();
@@ -96,7 +92,7 @@ public class Controller {
 
     // Removes member discipline
     public void removeMemberDiscipline(int memberId, Discipline discipline) throws FileNotFoundException {
-        Member member = swimmingClub.findMemberById(memberId);
+        Member member = swimmingClub.findMember(memberId);
         if (member != null) {
             member.removeDisciplines(discipline);
             saveData();

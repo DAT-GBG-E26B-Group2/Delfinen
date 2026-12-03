@@ -114,7 +114,7 @@ public class UserInterface {
             System.out.println(RED + "Ugyldigt medlems-ID." + RESET);
             return;
         }
-        Member member = controller.findMemberById(memberId);
+        Member member = controller.findMember(memberId);
         if (member == null) {
             System.out.println(RED + "Medlemmet blev ikke fundet." + RESET);
             return;
@@ -270,7 +270,7 @@ public class UserInterface {
             System.out.println(RED + "Ugyldigt medlems-ID." + RESET);
             return;
         }
-        Member member = controller.findMemberById(memberId);
+        Member member = controller.findMember(memberId);
         if (member == null) {
             System.out.println(RED + "Medlemmet blev ikke fundet." + RESET);
             return;
