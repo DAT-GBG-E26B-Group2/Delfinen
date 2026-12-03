@@ -3,10 +3,12 @@ package domainmodel;
 import domainmodel.enums.Discipline;
 import domainmodel.enums.MemberType;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.enums.AgeGroup;
 
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import java.time.Period;
 
 public class Member {
 
@@ -83,4 +85,26 @@ public class Member {
     }
 
 
+    // Calculates the member's current age
+    public int getAge() {
+        return Period.between(dateOfBirth, LocalDate.now()).getYears();
+    }
+
+    // Determines the member's age group
+    public AgeGroup getAgeGroup() {
+        if (getAge() < 18) {
+            return AgeGroup.JUNIOR;
+        }
+        return AgeGroup.SENIOR;
+    }
+
+    // Checks if the member is active
+    public boolean isActive() {
+        return membershipStatus == MembershipStatus.ACTIVE;
+    }
+
+    // Checks if the member is an active competitive swimmer
+    public boolean isCompetitive() {
+        return isActive() && memberType == MemberType.COMPETITIVE;
+    }
 }
