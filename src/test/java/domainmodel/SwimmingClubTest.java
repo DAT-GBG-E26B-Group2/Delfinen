@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class SwimmingClubTest {
     private final SwimmingClub club = new SwimmingClub();
@@ -93,5 +95,50 @@ class SwimmingClubTest {
         club.registerPayment(2, year);
         club.registerPayment(3, year);
         assertTrue(club.getMembersInArrears(year).isEmpty());
+    }
+    @Test
+    void removesCorrectMember() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+
+        // Act
+        club.removeMember(1);
+
+        // Assert
+        assertNull(club.findMember(1));
+        assertNotNull(club.findMember(2));
+        assertEquals(1, club.getMembers().size());
+    }
+    @Test
+    void removesAssociatedPayments() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+
+        int year = date.getYear();
+
+        // Registrer betalinger
+        club.registerPayment(1, 2025);
+        club.registerPayment(1, 2026);
+        club.registerPayment(2, 2026);
+        // Act
+        club.removeMember(1);
+        // Assert
+        assertEquals(1, club.getPayments().size());
+        assertEquals(2, club.getPayments().get(0).getMemberId());
+    }
+    @Test
+    void removalDoesNotChangeNextMemberId() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+        club.setNextMemberId(3);
+
+        // Act
+        club.removeMember(1);
+
+        // Assert
+        assertEquals(3, club.getNextMemberId());
     }
 }

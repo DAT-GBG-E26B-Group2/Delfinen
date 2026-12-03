@@ -117,5 +117,6 @@ public class SwimmingClub {
     // Remove member from list via id
     public void removeMember(int memberId){
         members.remove(findMember(memberId));
+        payments.removeIf(payment -> payment.getMemberId() == memberId);
     }
 }
