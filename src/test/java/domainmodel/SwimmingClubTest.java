@@ -168,4 +168,69 @@ class SwimmingClubTest {
         assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
         assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
     }
+
+    private void addCompetitiveSwimmer(int id) {
+        Member member = new Member(id, "Svømmer " + id, date.minusYears(17),
+                MembershipStatus.ACTIVE, MemberType.COMPETITIVE);
+        member.getDisciplines().addAll(List.of(Discipline.CRAWL, Discipline.BUTTERFLY));
+        club.getMembers().add(member);
+    }
+
+    @Test
+    void firstTimeAndFasterTimeStoreTheirOwnDates() {
+        addCompetitiveSwimmer(1);
+        assertTrue(club.registerTrainingTime(1, Discipline.CRAWL, date, 65.32));
+        assertEquals(date, club.getTrainingResults().getFirst().getDate());
+        assertEquals(65.32, club.getTrainingResults().getFirst().getTime());
+        LocalDate nextDay = date.plusDays(1);
+        assertTrue(club.registerTrainingTime(1, Discipline.CRAWL, nextDay, 63.20));
+        assertEquals(1, club.getTrainingResults().size());
+        assertEquals(nextDay, club.getTrainingResults().getFirst().getDate());
+        assertEquals(63.20, club.getTrainingResults().getFirst().getTime());
+    }
+
+    @Test
+    void slowerAndEqualTimesKeepOriginalRecordAndDate() {
+        addCompetitiveSwimmer(1);
+        club.registerTrainingTime(1, Discipline.CRAWL, date, 63.20);
+        TrainingResult original = club.getTrainingResults().getFirst();
+        assertFalse(club.registerTrainingTime(1, Discipline.CRAWL, date.plusDays(1), 67.10));
+        assertFalse(club.registerTrainingTime(1, Discipline.CRAWL, date.plusDays(2), 63.20));
+        assertEquals(List.of(original), club.getTrainingResults());
+    }
+
+    @Test
+    void eachSwimmerAndDisciplineHasAnIndependentRecord() {
+        addCompetitiveSwimmer(1);
+        addCompetitiveSwimmer(2);
+        club.registerTrainingTime(1, Discipline.CRAWL, date, 60);
+        club.registerTrainingTime(2, Discipline.CRAWL, date, 70);
+        club.registerTrainingTime(1, Discipline.BUTTERFLY, date, 80);
+        assertEquals(3, club.getTrainingResults().size());
+    }
+
+    @Test
+    void invalidTrainingDataIsRejectedBeforeRegistration() {
+        addCompetitiveSwimmer(1);
+        for (double invalid : new double[]{0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> club.registerTrainingTime(1, Discipline.CRAWL, date, invalid));
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerTrainingTime(1, Discipline.CRAWL, null, 65));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerTrainingTime(1, Discipline.BACKSTROKE, date, 65));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerTrainingTime(99, Discipline.CRAWL, date, 65));
+        club.getMembers().add(new Member(2, "Bo", date.minusYears(20),
+                MembershipStatus.ACTIVE, MemberType.RECREATIONAL));
+        club.getMembers().add(new Member(3, "Liv", date.minusYears(20),
+                MembershipStatus.PASSIVE, MemberType.COMPETITIVE));
+        for (Member member : club.getMembers().subList(1, 3)) {
+            member.getDisciplines().add(Discipline.CRAWL);
+            assertThrows(IllegalArgumentException.class,
+                    () -> club.registerTrainingTime(member.getMemberId(), Discipline.CRAWL, date, 65));
+        }
+        assertTrue(club.getTrainingResults().isEmpty());
+    }
 }

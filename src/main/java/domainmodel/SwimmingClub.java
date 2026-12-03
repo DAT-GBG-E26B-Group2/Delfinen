@@ -1,6 +1,7 @@
 package domainmodel;
 
 import domainmodel.enums.AgeGroup;
+import domainmodel.enums.Discipline;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -97,6 +98,39 @@ public class SwimmingClub {
         }
 
         return swimmingTeam;
+    }
+
+    public boolean registerTrainingTime(int memberId, Discipline discipline, LocalDate date, double time) {
+        Member member = findMember(memberId);
+        if (member == null) {
+            throw new IllegalArgumentException("Der er intet medlem med nummer " + memberId + ".");
+        }
+        if (!member.isCompetitive()) {
+            throw new IllegalArgumentException("Medlemmet er ikke en aktiv konkurrencesvømmer.");
+        }
+        if (discipline == null || !member.getDisciplines().contains(discipline)) {
+            throw new IllegalArgumentException("Medlemmet svømmer ikke denne disciplin.");
+        }
+        if (date == null) {
+            throw new IllegalArgumentException("Der mangler en træningsdato.");
+        }
+        if (!Double.isFinite(time) || time <= 0) {
+            throw new IllegalArgumentException("Tiden skal være et positivt antal sekunder.");
+        }
+
+        TrainingResult result = new TrainingResult(memberId, discipline, date, time);
+        for (int i = 0; i < trainingResults.size(); i++) {
+            TrainingResult best = trainingResults.get(i);
+            if (best.getMemberId() == memberId && best.getDiscipline() == discipline) {
+                if (time >= best.getTime()) {
+                    return false;
+                }
+                trainingResults.set(i, result);
+                return true;
+            }
+        }
+        trainingResults.add(result);
+        return true;
     }
 
     // Getters
