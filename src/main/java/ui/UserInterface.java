@@ -4,6 +4,8 @@ import domainmodel.Controller;
 import domainmodel.Member;
 import domainmodel.enums.Discipline;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.enums.AgeGroup;
+import domainmodel.enums.Discipline;
 
 import java.io.FileNotFoundException;
 import java.time.DateTimeException;
@@ -482,10 +484,75 @@ public class UserInterface {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1", "2", "3", "4", "5" -> showNotImplemented();
+                case "1" -> showSwimmingTeams();
+                case "2" -> registerTrainingTime();
+                case "3", "4", "5" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
+        }
+    }
+
+    private void registerTrainingTime() {
+        int memberId = readInt("Medlemsnummer: ");
+        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
+        Discipline discipline = switch (readInt("Disciplin: ")) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BACKSTROKE;
+            case 4 -> Discipline.BREASTSTROKE;
+            default -> null;
+        };
+        if (discipline == null) {
+            showInvalidChoice();
+            return;
+        }
+
+        try {
+            System.out.print("Træningsdato (dd-mm-åååå): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+            System.out.print("Tid i sekunder (fx 65.32): ");
+            double time = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            if (controller.registerTrainingTime(memberId, discipline, date, time)) {
+                System.out.println("Ny bedste tid: " + formatTime(time));
+            } else {
+                System.out.println("Tiden er den samme eller langsommere. Den gamle rekord beholdes.");
+            }
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato. Skriv fx 03-12-2026.");
+        } catch (NumberFormatException e) {
+            System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 65.32.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void showSwimmingTeams() {
+        showHeader("SVØMMEHOLD");
+
+        showSwimmingTeam(AgeGroup.JUNIOR, "Juniorhold");
+        System.out.println();
+        showSwimmingTeam(AgeGroup.SENIOR, "Seniorhold");
+
+        showFooter();
+    }
+
+    private void showSwimmingTeam(AgeGroup ageGroup, String teamName) {
+        List<Member> swimmingTeam = controller.getSwimmingTeam(ageGroup);
+
+        System.out.println(teamName + " ("+ swimmingTeam.size() + " medlemmer)");
+
+        if (swimmingTeam.isEmpty()) {
+            System.out.println("Ingen konkurrencesvømmere på holdet.");
+            return;
+        }
+
+        for (Member member: swimmingTeam) {
+            System.out.println("Medlemsnummer: " +member.getMemberId());
+            System.out.println("Navn: " +member.getName());
+            System.out.println("Alder: " +member.getAge());
+            System.out.println("Discipliner: " +member.getDisciplines());
+            System.out.println();
         }
     }
 

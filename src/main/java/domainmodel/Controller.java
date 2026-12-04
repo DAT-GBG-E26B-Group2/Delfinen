@@ -3,6 +3,7 @@ package domainmodel;
 import datasource.FileHandler;
 import domainmodel.enums.Discipline;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.enums.AgeGroup;
 
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
@@ -21,7 +22,9 @@ public class Controller {
         this.swimmingClub = swimmingClub;
         this.fileHandler = new FileHandler(
                 "data/members.csv",
-                "data/payments.csv"
+                "data/payments.csv",
+                "data/training-results.csv",
+                "data/competition-results.csv"
         );
     }
 
@@ -29,12 +32,16 @@ public class Controller {
     public void loadData() throws FileNotFoundException {
         fileHandler.loadMembers(swimmingClub);
         fileHandler.loadPayments(swimmingClub);
+        fileHandler.loadTrainingResults(swimmingClub);
+        fileHandler.loadCompetitionResults(swimmingClub);
     }
 
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
         fileHandler.saveMembers(swimmingClub);
         fileHandler.savePayments(swimmingClub);
+        fileHandler.saveTrainingResults(swimmingClub);
+        fileHandler.saveCompetitionResults(swimmingClub);
     }
 
 
@@ -137,5 +144,12 @@ public class Controller {
 
     public int calculateFee(MembershipStatus status, LocalDate birthDate) {
         return MembershipFee.calculate(status, birthDate, LocalDate.now());
+    }
+    public List<Member> getSwimmingTeam(AgeGroup ageGroup) {
+        return swimmingClub.getSwimmingTeam(ageGroup);
+    }
+
+    public boolean registerTrainingTime(int memberId, Discipline discipline, LocalDate date, double time) {
+        return swimmingClub.registerTrainingTime(memberId, discipline, date, time);
     }
 }

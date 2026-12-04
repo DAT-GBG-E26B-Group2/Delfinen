@@ -6,6 +6,8 @@ import domainmodel.enums.Discipline;
 import domainmodel.enums.MemberType;
 import domainmodel.enums.MembershipStatus;
 import domainmodel.Payment;
+import domainmodel.TrainingResult;
+import domainmodel.CompetitionResult;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +28,8 @@ public class FileHandlerTest {
 
     private static final String TEST_MEMBERS_FILE = "test-members.csv";
     private static final String TEST_PAYMENTS_FILE = "test-payments.csv";
+    private static final String TEST_TRAINING_RESULTS_FILE = "test-training-results.csv";
+    private static final String TEST_COMPETITION_RESULTS_FILE = "test-competition-results.csv";
 
     private FileHandler fileHandler;
     private SwimmingClub club;
@@ -36,7 +40,9 @@ public class FileHandlerTest {
 
         fileHandler = new FileHandler(
                 TEST_MEMBERS_FILE,
-                TEST_PAYMENTS_FILE
+                TEST_PAYMENTS_FILE,
+                TEST_TRAINING_RESULTS_FILE,
+                TEST_COMPETITION_RESULTS_FILE
         );
     }
 
@@ -44,6 +50,8 @@ public class FileHandlerTest {
     void deleteTestFiles() {
         new File(TEST_MEMBERS_FILE).delete();
         new File(TEST_PAYMENTS_FILE).delete();
+        new File(TEST_TRAINING_RESULTS_FILE).delete();
+        new File(TEST_COMPETITION_RESULTS_FILE).delete();
     }
 
     //Check that all member info is saved
@@ -345,5 +353,212 @@ public class FileHandlerTest {
                 () -> fileHandler.loadPayments(club));
 
         assertTrue(club.getPayments().isEmpty());
+    }
+
+    // Checks that training results are saved and loaded correctly
+    @Test
+    void saveAndLoadTrainingResults() throws FileNotFoundException {
+
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.of(2010, 3, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+        club.getMembers().add(member);
+        club.setNextMemberId(2);
+
+        TrainingResult result = new TrainingResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.of(2026, 11, 25),
+                65.42
+        );
+
+        club.getTrainingResults().add(result);
+
+        // Act
+        fileHandler.saveMembers(club);
+        fileHandler.saveTrainingResults(club);
+
+        SwimmingClub loadedClub = new SwimmingClub();
+
+        fileHandler.loadMembers(loadedClub);
+        fileHandler.loadTrainingResults(loadedClub);
+
+        // Assert
+        assertEquals(1, loadedClub.getTrainingResults().size());
+
+        TrainingResult loadedResult = loadedClub.getTrainingResults().getFirst();
+
+        assertEquals(result.getMemberId(), loadedResult.getMemberId());
+        assertEquals(result.getDiscipline(), loadedResult.getDiscipline());
+        assertEquals(result.getDate(), loadedResult.getDate());
+        assertEquals(result.getTime(), loadedResult.getTime());
+    }
+
+    // Checks that all competition results are saved and loaded correctly
+    @Test
+    void saveAndLoadCompetitionResults() throws FileNotFoundException {
+
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.of(2010, 3, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+
+        club.getMembers().add(member);
+        club.setNextMemberId(2);
+
+        club.getCompetitionResults().add(new CompetitionResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.of(2026, 11, 20),
+                64.32,
+                "DM Junior",
+                2
+        ));
+
+        club.getCompetitionResults().add(new CompetitionResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.of(2026, 11, 25),
+                63.21,
+                "Klubmesterskab",
+                1
+        ));
+
+        // Act
+        fileHandler.saveMembers(club);
+        fileHandler.saveCompetitionResults(club);
+
+        SwimmingClub loadedClub = new SwimmingClub();
+
+        fileHandler.loadMembers(loadedClub);
+        fileHandler.loadCompetitionResults(loadedClub);
+
+        // Assert
+        assertEquals(2, loadedClub.getCompetitionResults().size());
+
+        CompetitionResult firstResult = loadedClub.getCompetitionResults().get(0);
+        CompetitionResult secondResult = loadedClub.getCompetitionResults().get(1);
+
+        assertEquals(1, firstResult.getMemberId());
+        assertEquals(Discipline.CRAWL, firstResult.getDiscipline());
+        assertEquals(LocalDate.of(2026, 11, 20), firstResult.getDate());
+        assertEquals(64.32, firstResult.getTime());
+        assertEquals("DM Junior", firstResult.getEventName());
+        assertEquals(2, firstResult.getPlacement());
+
+        assertEquals(1, secondResult.getMemberId());
+        assertEquals(Discipline.CRAWL, secondResult.getDiscipline());
+        assertEquals(LocalDate.of(2026, 11, 25), secondResult.getDate());
+        assertEquals(63.21, secondResult.getTime());
+        assertEquals("Klubmesterskab", secondResult.getEventName());
+        assertEquals(1, secondResult.getPlacement());
+    }
+
+    // Checks that missing result files are handled correctly
+    @Test
+    void loadMissingResultFiles() throws FileNotFoundException {
+
+        // Arrange
+        new File(TEST_TRAINING_RESULTS_FILE).delete();
+        new File(TEST_COMPETITION_RESULTS_FILE).delete();
+
+        // Act
+        fileHandler.loadTrainingResults(club);
+        fileHandler.loadCompetitionResults(club);
+
+        // Assert
+        assertTrue(club.getTrainingResults().isEmpty());
+        assertTrue(club.getCompetitionResults().isEmpty());
+    }
+
+    // Checks that an invalid training time is rejected
+    @Test
+    void loadInvalidTrainingTime() throws FileNotFoundException {
+
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.of(2010, 3, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+
+
+        club.getMembers().add(member);
+        club.setNextMemberId(2);
+
+        try (PrintStream output = new PrintStream(TEST_TRAINING_RESULTS_FILE)) {
+            output.println("memberId;discipline;date;time");
+            output.println("1;CRAWL;2026-11-25;-65.42");
+        }
+
+        // Act and Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> fileHandler.loadTrainingResults(club));
+
+        assertTrue(club.getTrainingResults().isEmpty());
+    }
+
+    // Checks that duplicate training results are rejected
+    @Test
+    void loadDuplicateTrainingResults() throws FileNotFoundException {
+
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.of(2010, 3, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+        club.getMembers().add(member);
+        club.setNextMemberId(2);
+
+        try (PrintStream output = new PrintStream(TEST_TRAINING_RESULTS_FILE)) {
+            output.println("memberId;discipline;date;time");
+            output.println("1;CRAWL;2026-11-25;65.42");
+            output.println("1;CRAWL;2026-11-26;63.21");
+        }
+
+        // Act and Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> fileHandler.loadTrainingResults(club));
+
+        assertTrue(club.getTrainingResults().isEmpty());
+    }
+
+    // Checks that competition results with unknown member IDs are rejected
+    @Test
+    void loadUnknownMemberCompetitionResult() throws FileNotFoundException {
+
+        // Arrange
+        try (PrintStream output = new PrintStream(TEST_COMPETITION_RESULTS_FILE)) {
+            output.println("memberId;discipline;date;time;eventName;placement");
+            output.println("99;CRAWL;2026-11-25;65.42;DM Junior;2");
+        }
+
+        // Act and Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> fileHandler.loadCompetitionResults(club));
+
+        assertTrue(club.getCompetitionResults().isEmpty());
     }
 }
