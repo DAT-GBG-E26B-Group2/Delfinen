@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.Scanner;
+import java.util.Set;
 
 import java.io.PrintStream;
 import java.time.format.DateTimeParseException;
@@ -55,11 +56,9 @@ public class FileHandlerTest {
                 "Anna Jensen",
                 LocalDate.of(2010, 3, 15),
                 MembershipStatus.ACTIVE,
-                MemberType.COMPETITIVE
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL, Discipline.BUTTERFLY)
         );
-
-        member.getDisciplines().add(Discipline.CRAWL);
-        member.getDisciplines().add(Discipline.BUTTERFLY);
 
         club.getMembers().add(member);
         club.setNextMemberId(2);

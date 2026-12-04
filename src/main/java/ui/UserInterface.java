@@ -3,7 +3,6 @@ package ui;
 import domainmodel.Controller;
 import domainmodel.Member;
 import domainmodel.enums.Discipline;
-import domainmodel.enums.MemberType;
 import domainmodel.enums.MembershipStatus;
 
 import java.io.FileNotFoundException;
@@ -122,24 +121,23 @@ public class UserInterface {
         boolean running = true;
 
         while (running) {
-            System.out.println("Redigere medlem: " + member.getName());
+            System.out.println("Rediger medlem: " + member.getName());
             System.out.println("1: Rediger navn");
             System.out.println("2: Rediger fødselsdato");
-            System.out.println("3: Rediger medlemsstatus");
-            System.out.println("4: Rediger medlemstype");
-            System.out.println("5: Tilføj disciplin");
-            System.out.println("6: Fjern disciplin");
+            System.out.println("3: Rediger medlemsform");
+            System.out.println("4: Tilføj disciplin");
+            System.out.println("5: Fjern disciplin");
             System.out.println("0: Tilbage");
             showFooter();
-            String option = scanner.nextLine();
+
+            String option = scanner.nextLine().trim();
 
             switch (option) {
                 case "1" -> editName(memberId);
                 case "2" -> editBirthDate(memberId);
-                case "3" -> editMemberShipStatus(memberId);
-                case "4" -> editMemberShipType(memberId);
-                case "5" -> addDiscipline(memberId);
-                case "6" -> removeDiscipline(memberId);
+                case "3" -> editMembershipForm(memberId);
+                case "4" -> addDiscipline(memberId);
+                case "5" -> removeDiscipline(memberId);
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
@@ -152,6 +150,11 @@ public class UserInterface {
         if(newName.isBlank()){
             return;
         }
+        if (newName.contains(";")) {
+            System.out.println(RED +
+                    "Navnet må ikke indeholde semikolon." + RESET);
+            return;
+        }
         try {
             controller.editMemberName(memberId, newName);
             System.out.println(GREEN + "Navnet er blevet ændret!" + RESET);
@@ -161,13 +164,13 @@ public class UserInterface {
     }
     // Displays editBirthDate
     private void editBirthDate(int memberId) {
-        System.out.print("Indtast ny fødselsdato(yyyy-MM-dd; Efterlad blank for at retunere): ");
+        System.out.print("Indtast ny fødselsdato (dd-mm-åååå, Enter for at annullere): ");
         String input = scanner.nextLine();
         if(input.isBlank()){
             return;
         }
         try {
-            LocalDate newBirthDate = LocalDate.parse(input);
+            LocalDate newBirthDate = LocalDate.parse(input.trim(), DATE_FORMAT);
             if (newBirthDate.isAfter(LocalDate.now())) {
                 System.out.println(RED + "Fødselsdatoen må ikke ligge i fremtiden." + RESET);
                 return;
@@ -182,40 +185,59 @@ public class UserInterface {
             System.out.println(RED + "Ugyldig dato" + RESET);
         }
     }
-    // Displays editMemberShipStatus
-    private void editMemberShipStatus(int memberId) {
-        System.out.print("Indtast ny medlemsstatus; Active/Passive - (Efterlad blank for at retunere): ");
-        String input = scanner.nextLine();
-        if(input.isBlank()){
-            return;
-        }
+    private void editMembershipForm(int memberId) {
+        System.out.println("1. Passiv");
+        System.out.println("2. Aktiv motionist");
+        System.out.println("3. Aktiv konkurrencesvømmer");
+        System.out.println("0. Tilbage");
+        showFooter();
+
+        String choice = scanner.nextLine().trim();
+
         try {
-            MembershipStatus newStatus = MembershipStatus.valueOf(input.trim().toUpperCase());
-            controller.editMembershipStatus(memberId, newStatus);
-            System.out.println(GREEN + "Medlemsstatus er blevet ændret!" + RESET);
+            switch (choice) {
+                case "1" -> controller.changeMemberToPassive(memberId);
+
+                case "2" -> controller.changeMemberToRecreational(memberId);
+
+                case "3" -> {
+                    System.out.println("Vælg mindst én disciplin:");
+                    System.out.println("BUTTERFLY, CRAWL, BACKSTROKE, BREASTSTROKE");
+
+                    String input = scanner.nextLine().trim();
+
+                    if (input.isBlank()) {
+                        System.out.println(RED +
+                                "Du skal vælge mindst én disciplin." + RESET);
+                        return;
+                    }
+
+                    Discipline discipline =
+                            Discipline.valueOf(input.toUpperCase());
+
+                    controller.changeMemberToCompetitive(memberId, discipline);
+                }
+
+                case "0" -> {
+                    return;
+                }
+
+                default -> {
+                    showInvalidChoice();
+                    return;
+                }
+            }
+
+            System.out.println(GREEN +
+                    "Medlemsformen er blevet ændret!" + RESET);
+
         } catch (FileNotFoundException e) {
-            System.out.println(RED + "Kunne ikke gemme ændringen." + RESET);
-        }
-        catch (IllegalArgumentException e) {
-            System.out.println(RED + "Ugyldig svar mulighed" + RESET);
-        }
-    }
-    // Displays editMemberShipType
-    private void editMemberShipType(int memberId) {
-        System.out.print("Indtast ny medlemstype; Recreational/Competitive - (Efterlad blank for at retunere): ");
-        String input = scanner.nextLine();
-        if(input.isBlank()){
-            return;
-        }
-        try {
-            MemberType newStatus = MemberType.valueOf(input.trim().toUpperCase());
-            controller.editMembertype(memberId, newStatus);
-            System.out.println(GREEN + "Medlemstype er blevet ændret!" + RESET);
-        } catch (FileNotFoundException e) {
-            System.out.println(RED + "Kunne ikke gemme ændringen." + RESET);
-        }
-        catch (IllegalArgumentException e) {
-            System.out.println(RED + "Ugyldig svar mulighed" + RESET);
+            System.out.println(RED +
+                    "Kunne ikke gemme ændringen." + RESET);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(RED +
+                    "Ugyldig disciplin eller medlemsform." + RESET);
         }
     }
     // Displays addDiscipline
@@ -226,14 +248,21 @@ public class UserInterface {
             return;
         }
         try {
-            Discipline newStatus = Discipline.valueOf(input.trim().toUpperCase());
+            Discipline newStatus;
+
+            try {
+                newStatus = Discipline.valueOf(input.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                System.out.println(RED + "Ugyldig disciplin." + RESET);
+                return;
+            }
             controller.addMemberDiscipline(memberId, newStatus);
             System.out.println(GREEN + "Disciplin er blevet tilføjet!" + RESET);
         } catch (FileNotFoundException e) {
             System.out.println(RED + "Kunne ikke gemme ændringen." + RESET);
         }
         catch (IllegalArgumentException e) {
-            System.out.println(RED + "Ugyldig svar mulighed" + RESET);
+            System.out.println(RED + e.getMessage() + RESET);
         }
     }
     // Displays removeDiscipline
@@ -244,14 +273,21 @@ public class UserInterface {
             return;
         }
         try {
-            Discipline newStatus = Discipline.valueOf(input.trim().toUpperCase());
+            Discipline newStatus;
+
+            try {
+                newStatus = Discipline.valueOf(input.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                System.out.println(RED + "Ugyldig disciplin." + RESET);
+                return;
+            }
             controller.removeMemberDiscipline(memberId, newStatus);
             System.out.println(GREEN + "Disciplin er blevet slettet!" + RESET);
         } catch (FileNotFoundException e) {
             System.out.println(RED + "Kunne ikke gemme ændringen." + RESET);
         }
         catch (IllegalArgumentException e) {
-            System.out.println(RED + "Ugyldig svar mulighed" + RESET);
+            System.out.println(RED + e.getMessage() + RESET);
         }
     }
     private void removeMember () {

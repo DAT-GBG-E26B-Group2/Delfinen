@@ -2,7 +2,6 @@ package domainmodel;
 
 import datasource.FileHandler;
 import domainmodel.enums.Discipline;
-import domainmodel.enums.MemberType;
 import domainmodel.enums.MembershipStatus;
 
 import java.io.FileNotFoundException;
@@ -63,20 +62,33 @@ public class Controller {
         }
     }
 
-    // Edits member's membership status
-    public void editMembershipStatus(int memberId, MembershipStatus membershipStatus) throws FileNotFoundException {
+    // Changes member to passive
+    public void changeMemberToPassive(int memberId) throws FileNotFoundException {
         Member member = swimmingClub.findMember(memberId);
+
         if (member != null) {
-            member.setMembershipStatus(membershipStatus);
+            member.changeToPassive();
             saveData();
         }
     }
 
-    // Edits member's member type
-    public void editMembertype(int memberId, MemberType memberType) throws FileNotFoundException {
+    // Changes member to recreational
+    public void changeMemberToRecreational(int memberId) throws FileNotFoundException {
         Member member = swimmingClub.findMember(memberId);
+
         if (member != null) {
-            member.setMemberType(memberType);
+            member.changeToRecreational();
+            saveData();
+        }
+    }
+
+    // Changes member to competitive
+    public void changeMemberToCompetitive(int memberId, Discipline discipline)
+            throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+
+        if (member != null) {
+            member.changeToCompetitive(discipline);
             saveData();
         }
     }

@@ -170,28 +170,26 @@ public class FileHandler {
             memberType = MemberType.valueOf(values[4]);
         }
 
+        // Load swimming disciplines
+        Set<Discipline> disciplines = new HashSet<>();
+
+        if (!values[5].isEmpty()) {
+
+            String[] disciplineValues = values[5].split("\\|");
+
+            for (String discipline : disciplineValues) {
+                disciplines.add(Discipline.valueOf(discipline));
+            }
+        }
         // Create the member
-        Member member = new Member(
+        return new Member(
                 memberId,
                 name,
                 dateOfBirth,
                 membershipStatus,
-                memberType
+                memberType,
+                disciplines
         );
-
-        // Load swimming disciplines
-        if (!values[5].isEmpty()) {
-
-            String[] disciplines = values[5].split("\\|");
-
-            for (String discipline : disciplines) {
-                member.getDisciplines().add(
-                        Discipline.valueOf(discipline)
-                );
-            }
-        }
-
-        return member;
     }
 
     // Saves all payments to the CSV file
