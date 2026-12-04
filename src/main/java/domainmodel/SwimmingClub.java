@@ -91,6 +91,16 @@ public class SwimmingClub {
         return result;
     }
 
+    public List<Member> getSwimmingTeam(AgeGroup ageGroup) {
+        List<Member> swimmingTeam = new ArrayList<>();
+
+        for (Member member : members) {
+            if (member.isCompetitive() && member.getAgeGroup() == ageGroup) swimmingTeam.add(member);
+        }
+
+        return swimmingTeam;
+    }
+
     // Returns the five fastest swimmers for an age group and discipline
     public List<TrainingResult> getTopFiveSwimmers(
             AgeGroup ageGroup, Discipline discipline) {

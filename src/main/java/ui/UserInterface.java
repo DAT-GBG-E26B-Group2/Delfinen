@@ -254,6 +254,8 @@ public class UserInterface {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
+                case "1" -> showSwimmingTeams();
+                case "2", "3", "4", "5" -> showNotImplemented();
                 case "1", "2", "3", "4" -> showNotImplemented();
                 case "5" -> showTopFiveMenu();
                 case "0" -> running = false;
@@ -313,6 +315,35 @@ public class UserInterface {
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
+        }
+    }
+
+    private void showSwimmingTeams() {
+        showHeader("SVØMMEHOLD");
+
+        showSwimmingTeam(AgeGroup.JUNIOR, "Juniorhold");
+        System.out.println();
+        showSwimmingTeam(AgeGroup.SENIOR, "Seniorhold");
+
+        showFooter();
+    }
+
+    private void showSwimmingTeam(AgeGroup ageGroup, String teamName) {
+        List<Member> swimmingTeam = controller.getSwimmingTeam(ageGroup);
+
+        System.out.println(teamName + " ("+ swimmingTeam.size() + " medlemmer)");
+
+        if (swimmingTeam.isEmpty()) {
+            System.out.println("Ingen konkurrencesvømmere på holdet.");
+            return;
+        }
+
+        for (Member member: swimmingTeam) {
+            System.out.println("Medlemsnummer: " +member.getMemberId());
+            System.out.println("Navn: " +member.getName());
+            System.out.println("Alder: " +member.getAge());
+            System.out.println("Discipliner: " +member.getDisciplines());
+            System.out.println();
         }
     }
 

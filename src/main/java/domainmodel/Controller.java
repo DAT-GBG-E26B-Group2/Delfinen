@@ -21,7 +21,9 @@ public class Controller {
         this.swimmingClub = swimmingClub;
         this.fileHandler = new FileHandler(
                 "data/members.csv",
-                "data/payments.csv"
+                "data/payments.csv",
+                "data/training-results.csv",
+                "data/competition-results.csv"
         );
     }
 
@@ -29,12 +31,16 @@ public class Controller {
     public void loadData() throws FileNotFoundException {
         fileHandler.loadMembers(swimmingClub);
         fileHandler.loadPayments(swimmingClub);
+        fileHandler.loadTrainingResults(swimmingClub);
+        fileHandler.loadCompetitionResults(swimmingClub);
     }
 
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
         fileHandler.saveMembers(swimmingClub);
         fileHandler.savePayments(swimmingClub);
+        fileHandler.saveTrainingResults(swimmingClub);
+        fileHandler.saveCompetitionResults(swimmingClub);
     }
 
     public Member findMember(int memberId) {
@@ -63,6 +69,10 @@ public class Controller {
 
     public int calculateFee(MembershipStatus status, LocalDate birthDate) {
         return MembershipFee.calculate(status, birthDate, LocalDate.now());
+    }
+
+    public List<Member> getSwimmingTeam(AgeGroup ageGroup) {
+        return swimmingClub.getSwimmingTeam(ageGroup);
     }
 
     // Returns the five fastest swimmers for an age group and discipline
