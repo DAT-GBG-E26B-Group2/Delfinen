@@ -178,4 +178,24 @@ public class SwimmingClub {
     public void setNextMemberId(int nextMemberId) {
         this.nextMemberId = nextMemberId;
     }
+
+    public List<TrainingResult> getTrainingResultsForMember(int memberId) {
+        List<TrainingResult> results = new ArrayList<>();
+        for (TrainingResult result : trainingResults) {
+            if (result.getMemberId() == memberId) {
+                results.add(result);
+            }
+        }
+        return results;
+    }
+
+    public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
+        List<CompetitionResult> results = new ArrayList<>();
+        for (CompetitionResult result : competitionResults) {
+            if (result.getMemberId() == memberId) {
+                results.add(result);
+            }
+        }
+        return results;
+    }
 }
