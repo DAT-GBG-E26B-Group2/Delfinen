@@ -78,4 +78,9 @@ public class Controller {
     public boolean registerTrainingTime(int memberId, Discipline discipline, LocalDate date, double time) {
         return swimmingClub.registerTrainingTime(memberId, discipline, date, time);
     }
+
+    public void registerCompetitionResult(int memberId, Discipline discipline, LocalDate date,
+                                          double time, String eventName, int placement) {
+        swimmingClub.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
+    }
 }
