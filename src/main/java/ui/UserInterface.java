@@ -3,6 +3,9 @@ package ui;
 import domainmodel.Controller;
 import domainmodel.Member;
 import domainmodel.enums.MembershipStatus;
+import domainmodel.TrainingResult;
+import domainmodel.enums.AgeGroup;
+import domainmodel.enums.Discipline;
 
 import java.io.FileNotFoundException;
 import java.time.DateTimeException;
@@ -251,11 +254,94 @@ public class UserInterface {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1", "2", "3", "4", "5" -> showNotImplemented();
+                case "1", "2", "3", "4" -> showNotImplemented();
+                case "5" -> showTopFiveMenu();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
+    }
+
+    // Displays the top five menu
+    private void showTopFiveMenu() {
+        boolean running = true;
+
+        while (running) {
+            showHeader("TOP 5");
+
+            System.out.println("1. Top 5 for juniorer");
+            System.out.println("2. Top 5 for seniorer");
+            System.out.println();
+            System.out.println("0. Tilbage");
+
+            showFooter();
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> showDisciplineMenu(AgeGroup.JUNIOR);
+                case "2" -> showDisciplineMenu(AgeGroup.SENIOR);
+                case "0" -> running = false;
+                default -> showInvalidChoice();
+            }
+        }
+    }
+
+    // Displays the discipline menu for the selected age group
+    private void showDisciplineMenu(AgeGroup ageGroup) {
+        boolean running = true;
+
+        while (running) {
+            showHeader("VÆLG DISCIPLIN");
+
+            System.out.println("1. Butterfly");
+            System.out.println("2. Crawl");
+            System.out.println("3. Backstroke");
+            System.out.println("4. Breaststroke");
+            System.out.println();
+            System.out.println("0. Tilbage");
+
+            showFooter();
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> showTopFiveSwimmers(ageGroup, Discipline.BUTTERFLY);
+                case "2" -> showTopFiveSwimmers(ageGroup, Discipline.CRAWL);
+                case "3" -> showTopFiveSwimmers(ageGroup, Discipline.BACKSTROKE);
+                case "4" -> showTopFiveSwimmers(ageGroup, Discipline.BREASTSTROKE);
+                case "0" -> running = false;
+                default -> showInvalidChoice();
+            }
+        }
+    }
+
+    // Displays the five fastest swimmers
+    private void showTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        List<TrainingResult> results = controller.getTopFiveSwimmers(ageGroup, discipline);
+
+        showHeader("TOP 5 - " + ageGroup + " - " + discipline);
+
+        if (results.isEmpty()) {
+            System.out.println("Ingen træningsresultater fundet.");
+        } else {
+            int position = 1;
+
+            for (TrainingResult result : results) {
+                Member member = controller.findMember(result.getMemberId());
+
+                System.out.println(position + ". " + member.getName()
+                        + " - " + formatTime(result.getTime()));
+
+                position++;
+            }
+        }
+
+        System.out.println();
+        System.out.println("Tryk Enter for at fortsætte.");
+        scanner.nextLine();
     }
 
     private void showHeader(String title) {

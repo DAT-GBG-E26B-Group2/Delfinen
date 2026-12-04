@@ -1,8 +1,12 @@
 package domainmodel;
 
+import domainmodel.enums.AgeGroup;
+import domainmodel.enums.Discipline;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
 
 //Manages the swimming club's members, payments and swimming results.
 public class SwimmingClub {
@@ -85,6 +89,34 @@ public class SwimmingClub {
             }
         }
         return result;
+    }
+
+    // Returns the five fastest swimmers for an age group and discipline
+    public List<TrainingResult> getTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        List<TrainingResult> results = new ArrayList<>();
+
+        for (TrainingResult result : trainingResults) {
+            Member member = findMember(result.getMemberId());
+
+            if (member != null
+                    && member.isCompetitive()
+                    && member.getAgeGroup() == ageGroup
+                    && member.getDisciplines().contains(discipline)
+                    && result.getDiscipline() == discipline) {
+
+                results.add(result);
+            }
+        }
+
+        results.sort(Comparator.comparingDouble(TrainingResult::getTime));
+
+        if (results.size() > 5) {
+            return new ArrayList<>(results.subList(0, 5));
+        }
+
+        return results;
     }
 
     // Getters
