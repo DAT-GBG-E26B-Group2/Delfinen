@@ -255,8 +255,7 @@ public class UserInterface {
 
             switch (choice) {
                 case "1" -> showSwimmingTeams();
-                case "2", "3", "4", "5" -> showNotImplemented();
-                case "1", "2", "3", "4" -> showNotImplemented();
+                case "2", "3", "4" -> showNotImplemented();
                 case "5" -> showTopFiveMenu();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
