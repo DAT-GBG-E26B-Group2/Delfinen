@@ -75,6 +75,10 @@ public class Controller {
         return swimmingClub.getSwimmingTeam(ageGroup);
     }
 
+    public boolean registerTrainingTime(int memberId, Discipline discipline, LocalDate date, double time) {
+        return swimmingClub.registerTrainingTime(memberId, discipline, date, time);
+    }
+
     // Returns the five fastest swimmers for an age group and discipline
     public List<TrainingResult> getTopFiveSwimmers(
             AgeGroup ageGroup, Discipline discipline) {

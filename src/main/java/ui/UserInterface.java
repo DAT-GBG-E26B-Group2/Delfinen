@@ -255,7 +255,8 @@ public class UserInterface {
 
             switch (choice) {
                 case "1" -> showSwimmingTeams();
-                case "2", "3", "4" -> showNotImplemented();
+                case "2" -> registerTrainingTime();
+                case "3", "4" -> showNotImplemented();
                 case "5" -> showTopFiveMenu();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
@@ -314,6 +315,40 @@ public class UserInterface {
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
+        }
+    }
+
+    private void registerTrainingTime() {
+        int memberId = readInt("Medlemsnummer: ");
+        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
+        Discipline discipline = switch (readInt("Disciplin: ")) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BACKSTROKE;
+            case 4 -> Discipline.BREASTSTROKE;
+            default -> null;
+        };
+        if (discipline == null) {
+            showInvalidChoice();
+            return;
+        }
+
+        try {
+            System.out.print("Træningsdato (dd-mm-åååå): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+            System.out.print("Tid i sekunder (fx 65.32): ");
+            double time = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            if (controller.registerTrainingTime(memberId, discipline, date, time)) {
+                System.out.println("Ny bedste tid: " + formatTime(time));
+            } else {
+                System.out.println("Tiden er den samme eller langsommere. Den gamle rekord beholdes.");
+            }
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato. Skriv fx 03-12-2026.");
+        } catch (NumberFormatException e) {
+            System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 65.32.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 
