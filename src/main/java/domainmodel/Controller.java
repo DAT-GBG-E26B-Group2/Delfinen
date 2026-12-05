@@ -83,4 +83,12 @@ public class Controller {
                                           double time, String eventName, int placement) {
         swimmingClub.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
     }
+
+    public List<TrainingResult> getTrainingResultsForMember(int memberId) {
+        return swimmingClub.getTrainingResultsForMember(memberId);
+    }
+
+    public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
+        return swimmingClub.getCompetitionResultsForMember(memberId);
+    }
 }

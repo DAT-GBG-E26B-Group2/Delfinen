@@ -266,4 +266,42 @@ class SwimmingClubTest {
                 () -> club.registerCompetitionResult(1, Discipline.BACKSTROKE, date, 62, "DM", 1));
         assertTrue(club.getCompetitionResults().isEmpty());
     }
+
+    @Test
+    void swimmerOverviewShowsOnlyTheirCurrentBestInEachDiscipline() {
+        addCompetitiveSwimmer(1);
+        addCompetitiveSwimmer(2);
+        club.registerTrainingTime(1, Discipline.CRAWL, date, 64);
+        club.registerTrainingTime(2, Discipline.CRAWL, date, 70);
+        club.registerTrainingTime(1, Discipline.CRAWL, date.plusDays(1), 62);
+        club.registerTrainingTime(1, Discipline.BUTTERFLY, date, 75);
+
+        List<TrainingResult> results = club.getTrainingResultsForMember(1);
+        assertEquals(2, results.size());
+        assertTrue(results.stream().anyMatch(r -> r.getDiscipline() == Discipline.CRAWL
+                && r.getTime() == 62 && r.getDate().equals(date.plusDays(1))));
+        assertTrue(results.stream().anyMatch(r -> r.getDiscipline() == Discipline.BUTTERFLY
+                && r.getTime() == 75 && r.getDate().equals(date)));
+    }
+
+    @Test
+    void swimmerOverviewIncludesAllThreeOfTheirCompetitionResults() {
+        addCompetitiveSwimmer(1);
+        addCompetitiveSwimmer(2);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, "DM", 3);
+        club.registerCompetitionResult(2, Discipline.CRAWL, date, 60, "DM", 1);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 61, "Finale", 2);
+        club.registerCompetitionResult(1, Discipline.BUTTERFLY, date, 73, "Cup", 4);
+        List<CompetitionResult> results = club.getCompetitionResultsForMember(1);
+        assertEquals(List.of("DM", "Finale", "Cup"),
+                results.stream().map(CompetitionResult::getEventName).toList());
+        assertTrue(results.stream().allMatch(r -> r.getMemberId() == 1));
+    }
+
+    @Test
+    void swimmerWithoutResultsHasTwoEmptyLists() {
+        addCompetitiveSwimmer(1);
+        assertTrue(club.getTrainingResultsForMember(1).isEmpty());
+        assertTrue(club.getCompetitionResultsForMember(1).isEmpty());
+    }
 }
