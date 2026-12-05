@@ -91,13 +91,30 @@ public class UserInterface {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1", "2" -> showNotImplemented();
+                case "1" -> showNotImplemented();
+                case "2" -> showAllMembers();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
         }
     }
+    private void showAllMembers() {
+        showHeader("Alle medlemmer");
+        List<Member> members = controller.getMembers();
+        if (members.isEmpty()) {
+            System.out.println(YELLOW + "Der er ingen medlemmer." + RESET);
+            return;
+        }
+        for (Member member : members){
+            showHeader("Medlem: " + member.getMemberId());
+            System.out.println("Navn: " + member.getName());
+            System.out.println("Alder: " + member.getAge());
+            System.out.println("Alders gruppe: " + member.getAgeGroup());
+            System.out.println("Medlems status: " + member.getMembershipStatus());
+            System.out.println("Medlems discipliner: " + member.getDisciplines());
+        }
 
+    }
     private void showTreasurerMenu() {
         boolean running = true;
 

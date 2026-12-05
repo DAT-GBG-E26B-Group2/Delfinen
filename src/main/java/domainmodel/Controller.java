@@ -42,6 +42,10 @@ public class Controller {
         fileHandler.saveTrainingResults(swimmingClub);
         fileHandler.saveCompetitionResults(swimmingClub);
     }
+    // Returns all members of the swimming club
+    public List<Member> getMembers() {
+        return swimmingClub.getMembers();
+    }
 
     public Member findMember(int memberId) {
         return swimmingClub.findMember(memberId);
