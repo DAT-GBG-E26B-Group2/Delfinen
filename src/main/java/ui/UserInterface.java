@@ -398,7 +398,8 @@ public class UserInterface {
                 Member member = controller.findMember(result.getMemberId());
 
                 System.out.println(position + ". " + member.getName()
-                        + " - " + formatTime(result.getTime()));
+                        + " - " + formatTime(result.getTime())
+                        + " - " + result.getDate().format(DATE_FORMAT));
 
                 position++;
             }
