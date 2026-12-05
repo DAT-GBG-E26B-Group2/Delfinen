@@ -7,6 +7,7 @@ import domainmodel.Member;
 import domainmodel.enums.MembershipStatus;
 import domainmodel.enums.AgeGroup;
 import domainmodel.enums.Discipline;
+import domainmodel.enums.MemberType;
 
 import java.io.FileNotFoundException;
 import java.time.DateTimeException;
@@ -16,6 +17,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 public class UserInterface {
 
@@ -91,10 +93,116 @@ public class UserInterface {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1", "2" -> showNotImplemented();
+                case "1" -> createMember();
+                case "2" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
+        }
+    }
+
+    private void createMember() {
+
+        showHeader("OPRET MEDLEM");
+
+        System.out.print("Navn: ");
+        String name = scanner.nextLine().trim();
+
+        if (name.isBlank() || name.contains(";")) {
+            System.out.println(RED + "Ugyldigt navn." + RESET);
+            return;
+        }
+
+        System.out.print("Fødselsdato (dd-mm-åååå): ");
+
+        LocalDate dateOfBirth;
+
+        try {
+            dateOfBirth = LocalDate.parse(
+                    scanner.nextLine().trim(), DATE_FORMAT
+            );
+        } catch (DateTimeParseException e) {
+            System.out.println(RED + "Ugyldig fødselsdato." + RESET);
+            return;
+        }
+
+        if (dateOfBirth.isAfter(LocalDate.now())) {
+            System.out.println(RED
+                    + "Fødselsdato må ikke være i fremtiden."
+                    + RESET);
+            return;
+        }
+
+        System.out.println("1. Aktiv");
+        System.out.println("2. Passiv");
+
+        int statusChoice = readInt("Medlemsstatus: ");
+
+        MembershipStatus membershipStatus;
+        MemberType memberType = null;
+        Set<Discipline> disciplines = Set.of();
+
+        switch (statusChoice) {
+            case 1 -> membershipStatus = MembershipStatus.ACTIVE;
+            case 2 -> membershipStatus = MembershipStatus.PASSIVE;
+            default -> {
+                showInvalidChoice();
+                return;
+            }
+        }
+
+        if (membershipStatus == MembershipStatus.ACTIVE) {
+
+            System.out.println("1. Motionist");
+            System.out.println("2. Konkurrencesvømmer");
+
+            int typeChoice = readInt("Medlemstype: ");
+
+            switch (typeChoice) {
+                case 1 -> memberType = MemberType.RECREATIONAL;
+                case 2 -> memberType = MemberType.COMPETITIVE;
+                default -> {
+                    showInvalidChoice();
+                    return;
+                }
+            }
+
+            if (memberType == MemberType.COMPETITIVE) {
+
+                Discipline discipline = readDiscipline();
+
+                if (discipline == null) {
+                    showInvalidChoice();
+                    return;
+                }
+
+                disciplines = Set.of(discipline);
+            }
+        }
+
+        try {
+            Member member = controller.createMember(
+                    name,
+                    dateOfBirth,
+                    membershipStatus,
+                    memberType,
+                    disciplines
+            );
+
+            System.out.println(GREEN
+                    + "Medlem oprettet: " + member.getName()
+                    + RESET);
+
+            System.out.println("Medlemsnummer: "
+                    + member.getMemberId());
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(RED + e.getMessage() + RESET);
+
+        } catch (FileNotFoundException e) {
+            System.out.println(RED
+                    + "Medlemmet kunne ikke gemmes."
+                    + RESET);
         }
     }
 
