@@ -102,22 +102,7 @@ public class SwimmingClub {
     }
 
     public boolean registerTrainingTime(int memberId, Discipline discipline, LocalDate date, double time) {
-        Member member = findMember(memberId);
-        if (member == null) {
-            throw new IllegalArgumentException("Der er intet medlem med nummer " + memberId + ".");
-        }
-        if (!member.isCompetitive()) {
-            throw new IllegalArgumentException("Medlemmet er ikke en aktiv konkurrencesvømmer.");
-        }
-        if (discipline == null || !member.getDisciplines().contains(discipline)) {
-            throw new IllegalArgumentException("Medlemmet svømmer ikke denne disciplin.");
-        }
-        if (date == null) {
-            throw new IllegalArgumentException("Der mangler en træningsdato.");
-        }
-        if (!Double.isFinite(time) || time <= 0) {
-            throw new IllegalArgumentException("Tiden skal være et positivt antal sekunder.");
-        }
+        validateSwimResult(memberId, discipline, date, time);
 
         TrainingResult result = new TrainingResult(memberId, discipline, date, time);
         for (int i = 0; i < trainingResults.size(); i++) {
@@ -132,6 +117,41 @@ public class SwimmingClub {
         }
         trainingResults.add(result);
         return true;
+    }
+
+    public void registerCompetitionResult(int memberId, Discipline discipline, LocalDate date,
+                                          double time, String eventName, int placement) {
+        validateSwimResult(memberId, discipline, date, time);
+        if (eventName == null || eventName.isBlank()) {
+            throw new IllegalArgumentException("Skriv navnet på stævnet.");
+        }
+        if (eventName.contains(";") || eventName.contains("\n") || eventName.contains("\r")) {
+            throw new IllegalArgumentException("Stævnenavnet må ikke indeholde semikolon eller linjeskift.");
+        }
+        if (placement < 1) {
+            throw new IllegalArgumentException("Placeringen skal være mindst 1.");
+        }
+        competitionResults.add(new CompetitionResult(memberId, discipline, date, time,
+                eventName.strip(), placement));
+    }
+
+    private void validateSwimResult(int memberId, Discipline discipline, LocalDate date, double time) {
+        Member member = findMember(memberId);
+        if (member == null) {
+            throw new IllegalArgumentException("Der er intet medlem med nummer " + memberId + ".");
+        }
+        if (!member.isCompetitive()) {
+            throw new IllegalArgumentException("Medlemmet er ikke en aktiv konkurrencesvømmer.");
+        }
+        if (discipline == null || !member.getDisciplines().contains(discipline)) {
+            throw new IllegalArgumentException("Medlemmet svømmer ikke denne disciplin.");
+        }
+        if (date == null) {
+            throw new IllegalArgumentException("Der mangler en dato.");
+        }
+        if (!Double.isFinite(time) || time <= 0) {
+            throw new IllegalArgumentException("Tiden skal være et positivt antal sekunder.");
+        }
     }
 
     // Returns the five fastest swimmers for an age group and discipline
@@ -186,5 +206,25 @@ public class SwimmingClub {
     // Setter
     public void setNextMemberId(int nextMemberId) {
         this.nextMemberId = nextMemberId;
+    }
+
+    public List<TrainingResult> getTrainingResultsForMember(int memberId) {
+        List<TrainingResult> results = new ArrayList<>();
+        for (TrainingResult result : trainingResults) {
+            if (result.getMemberId() == memberId) {
+                results.add(result);
+            }
+        }
+        return results;
+    }
+
+    public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
+        List<CompetitionResult> results = new ArrayList<>();
+        for (CompetitionResult result : competitionResults) {
+            if (result.getMemberId() == memberId) {
+                results.add(result);
+            }
+        }
+        return results;
     }
 }

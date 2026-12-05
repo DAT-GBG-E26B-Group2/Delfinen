@@ -1,6 +1,8 @@
 package ui;
 
 import domainmodel.Controller;
+import domainmodel.CompetitionResult;
+import domainmodel.TrainingResult;
 import domainmodel.Member;
 import domainmodel.enums.MembershipStatus;
 import domainmodel.TrainingResult;
@@ -256,7 +258,8 @@ public class UserInterface {
             switch (choice) {
                 case "1" -> showSwimmingTeams();
                 case "2" -> registerTrainingTime();
-                case "3", "4" -> showNotImplemented();
+                case "3" -> registerCompetitionResult();
+                case "4" -> showMemberResults();
                 case "5" -> showTopFiveMenu();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
@@ -320,14 +323,7 @@ public class UserInterface {
 
     private void registerTrainingTime() {
         int memberId = readInt("Medlemsnummer: ");
-        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
-        Discipline discipline = switch (readInt("Disciplin: ")) {
-            case 1 -> Discipline.BUTTERFLY;
-            case 2 -> Discipline.CRAWL;
-            case 3 -> Discipline.BACKSTROKE;
-            case 4 -> Discipline.BREASTSTROKE;
-            default -> null;
-        };
+        Discipline discipline = readDiscipline();
         if (discipline == null) {
             showInvalidChoice();
             return;
@@ -349,6 +345,80 @@ public class UserInterface {
             System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 65.32.");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    private Discipline readDiscipline() {
+        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
+        return switch (readInt("Disciplin: ")) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BACKSTROKE;
+            case 4 -> Discipline.BREASTSTROKE;
+            default -> null;
+        };
+    }
+
+    private void registerCompetitionResult() {
+        int memberId = readInt("Medlemsnummer: ");
+        System.out.print("Stævnets navn: ");
+        String eventName = scanner.nextLine().trim();
+        Discipline discipline = readDiscipline();
+        if (discipline == null) {
+            showInvalidChoice();
+            return;
+        }
+
+        try {
+            System.out.print("Stævnedato (dd-mm-åååå): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+            System.out.print("Tid i sekunder (fx 62.50): ");
+            double time = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            int placement = readInt("Placering: ");
+            controller.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
+            System.out.println("Stævneresultat registreret.");
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato. Skriv fx 28-11-2026.");
+        } catch (NumberFormatException e) {
+            System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 62.50.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void showMemberResults() {
+        int memberId = readInt("Medlemsnummer: ");
+        Member member = controller.findMember(memberId);
+        if (member == null) {
+            System.out.println("Der er intet medlem med nummer " + memberId + ".");
+            return;
+        }
+
+        showHeader("RESULTATER – " + member.getName());
+        List<TrainingResult> training = controller.getTrainingResultsForMember(memberId);
+        List<CompetitionResult> competitions = controller.getCompetitionResultsForMember(memberId);
+        if (training.isEmpty() && competitions.isEmpty()) {
+            System.out.println("Der er ingen resultater for medlemmet endnu.");
+            return;
+        }
+
+        System.out.println("Bedste træningstider:");
+        if (training.isEmpty()) {
+            System.out.println("Ingen træningstider.");
+        }
+        for (TrainingResult result : training) {
+            System.out.println(result.getDiscipline() + " – " + formatTime(result.getTime())
+                    + " – " + result.getDate().format(DATE_FORMAT));
+        }
+
+        System.out.println("Stævneresultater:");
+        if (competitions.isEmpty()) {
+            System.out.println("Ingen stævneresultater.");
+        }
+        for (CompetitionResult result : competitions) {
+            System.out.println(result.getEventName() + " – " + result.getDate().format(DATE_FORMAT)
+                    + " – " + result.getDiscipline() + " – " + formatTime(result.getTime())
+                    + " – placering " + result.getPlacement());
         }
     }
 

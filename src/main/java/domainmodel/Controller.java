@@ -79,6 +79,19 @@ public class Controller {
         return swimmingClub.registerTrainingTime(memberId, discipline, date, time);
     }
 
+    public void registerCompetitionResult(int memberId, Discipline discipline, LocalDate date,
+                                          double time, String eventName, int placement) {
+        swimmingClub.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
+    }
+
+    public List<TrainingResult> getTrainingResultsForMember(int memberId) {
+        return swimmingClub.getTrainingResultsForMember(memberId);
+    }
+
+    public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
+        return swimmingClub.getCompetitionResultsForMember(memberId);
+    }
+
     // Returns the five fastest swimmers for an age group and discipline
     public List<TrainingResult> getTopFiveSwimmers(
             AgeGroup ageGroup, Discipline discipline) {
