@@ -255,7 +255,8 @@ public class UserInterface {
             switch (choice) {
                 case "1" -> showSwimmingTeams();
                 case "2" -> registerTrainingTime();
-                case "3", "4", "5" -> showNotImplemented();
+                case "3" -> registerCompetitionResult();
+                case "4", "5" -> showNotImplemented();
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
@@ -264,14 +265,7 @@ public class UserInterface {
 
     private void registerTrainingTime() {
         int memberId = readInt("Medlemsnummer: ");
-        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
-        Discipline discipline = switch (readInt("Disciplin: ")) {
-            case 1 -> Discipline.BUTTERFLY;
-            case 2 -> Discipline.CRAWL;
-            case 3 -> Discipline.BACKSTROKE;
-            case 4 -> Discipline.BREASTSTROKE;
-            default -> null;
-        };
+        Discipline discipline = readDiscipline();
         if (discipline == null) {
             showInvalidChoice();
             return;
@@ -291,6 +285,44 @@ public class UserInterface {
             System.out.println("Ugyldig dato. Skriv fx 03-12-2026.");
         } catch (NumberFormatException e) {
             System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 65.32.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private Discipline readDiscipline() {
+        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
+        return switch (readInt("Disciplin: ")) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BACKSTROKE;
+            case 4 -> Discipline.BREASTSTROKE;
+            default -> null;
+        };
+    }
+
+    private void registerCompetitionResult() {
+        int memberId = readInt("Medlemsnummer: ");
+        System.out.print("Stævnets navn: ");
+        String eventName = scanner.nextLine().trim();
+        Discipline discipline = readDiscipline();
+        if (discipline == null) {
+            showInvalidChoice();
+            return;
+        }
+
+        try {
+            System.out.print("Stævnedato (dd-mm-åååå): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+            System.out.print("Tid i sekunder (fx 62.50): ");
+            double time = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            int placement = readInt("Placering: ");
+            controller.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
+            System.out.println("Stævneresultat registreret.");
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato. Skriv fx 28-11-2026.");
+        } catch (NumberFormatException e) {
+            System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 62.50.");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }

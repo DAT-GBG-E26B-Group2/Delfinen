@@ -233,4 +233,37 @@ class SwimmingClubTest {
         }
         assertTrue(club.getTrainingResults().isEmpty());
     }
+
+    @Test
+    void competitionRegistrationKeepsEveryResultAndItsDetails() {
+        addCompetitiveSwimmer(1);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 62.50, "Klubmesterskab", 3);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date.plusDays(2), 64, "Vintercup", 4);
+        assertEquals(2, club.getCompetitionResults().size());
+        CompetitionResult first = club.getCompetitionResults().getFirst();
+        assertEquals(1, first.getMemberId());
+        assertEquals(Discipline.CRAWL, first.getDiscipline());
+        assertEquals(date, first.getDate());
+        assertEquals(62.50, first.getTime());
+        assertEquals("Klubmesterskab", first.getEventName());
+        assertEquals(3, first.getPlacement());
+    }
+
+    @Test
+    void invalidCompetitionResultsAreRejectedBeforeSaving() {
+        addCompetitiveSwimmer(1);
+        for (String invalidName : new String[]{null, " ", "DM;finale", "DM\nfinale"}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, invalidName, 1));
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, "DM", 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, null, 62, "DM", 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, Double.NaN, "DM", 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.BACKSTROKE, date, 62, "DM", 1));
+        assertTrue(club.getCompetitionResults().isEmpty());
+    }
 }
