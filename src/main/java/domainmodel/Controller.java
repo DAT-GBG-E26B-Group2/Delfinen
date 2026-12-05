@@ -91,4 +91,11 @@ public class Controller {
     public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
         return swimmingClub.getCompetitionResultsForMember(memberId);
     }
+
+    // Returns the five fastest swimmers for an age group and discipline
+    public List<TrainingResult> getTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        return swimmingClub.getTopFiveSwimmers(ageGroup, discipline);
+    }
 }
