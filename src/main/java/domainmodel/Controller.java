@@ -8,6 +8,8 @@ import domainmodel.enums.Discipline;
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import java.util.Set;
 
 public class Controller {
     private final SwimmingClub swimmingClub;
@@ -33,6 +35,26 @@ public class Controller {
         fileHandler.loadPayments(swimmingClub);
         fileHandler.loadTrainingResults(swimmingClub);
         fileHandler.loadCompetitionResults(swimmingClub);
+    }
+    // Creates and saves a new member
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines)
+            throws FileNotFoundException {
+
+        Member member = swimmingClub.createMember(
+                name,
+                dateOfBirth,
+                membershipStatus,
+                memberType,
+                disciplines
+        );
+
+        saveData();
+
+        return member;
     }
 
     // Saves member data to the file

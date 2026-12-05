@@ -6,6 +6,9 @@ import domainmodel.enums.Discipline;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import domainmodel.enums.MembershipStatus;
+import java.util.Set;
 
 //Manages the swimming club's members, payments and swimming results.
 public class SwimmingClub {
@@ -40,6 +43,67 @@ public class SwimmingClub {
             }
         }
         return null;
+    }
+    // Creates a new member with a unique ID
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines) {
+
+        if (name == null || name.isBlank() || name.contains(";")) {
+            throw new IllegalArgumentException("Ugyldigt navn.");
+        }
+
+        if (dateOfBirth == null || dateOfBirth.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Ugyldig fødselsdato.");
+        }
+
+        if (membershipStatus == null || disciplines == null) {
+            throw new IllegalArgumentException("Ugyldige medlemsoplysninger.");
+        }
+
+        if (membershipStatus == MembershipStatus.PASSIVE
+                && (memberType != null || !disciplines.isEmpty())) {
+            throw new IllegalArgumentException(
+                    "Passive medlemmer må ikke have medlemstype eller discipliner.");
+        }
+
+        if (membershipStatus == MembershipStatus.ACTIVE && memberType == null) {
+            throw new IllegalArgumentException(
+                    "Aktive medlemmer skal have en medlemstype.");
+        }
+
+        if (memberType == MemberType.RECREATIONAL && !disciplines.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Motionister må ikke have discipliner.");
+        }
+
+        if (memberType == MemberType.COMPETITIVE && disciplines.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Konkurrencesvømmere skal have mindst én disciplin.");
+        }
+
+        for (Discipline discipline : disciplines) {
+            if (discipline == null) {
+                throw new IllegalArgumentException("Ugyldig disciplin.");
+            }
+        }
+
+        Member member = new Member(
+                nextMemberId,
+                name.trim(),
+                dateOfBirth,
+                membershipStatus,
+                memberType
+        );
+
+        member.getDisciplines().addAll(disciplines);
+
+        members.add(member);
+        nextMemberId++;
+
+        return member;
     }
 
     public int calculateExpectedAnnualIncome(LocalDate date) {
