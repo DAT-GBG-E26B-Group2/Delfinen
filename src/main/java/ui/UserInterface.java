@@ -5,7 +5,6 @@ import domainmodel.CompetitionResult;
 import domainmodel.TrainingResult;
 import domainmodel.Member;
 import domainmodel.enums.MembershipStatus;
-import domainmodel.TrainingResult;
 import domainmodel.enums.AgeGroup;
 import domainmodel.enums.Discipline;
 
