@@ -18,6 +18,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
+import java.util.HashSet;
 
 public class UserInterface {
 
@@ -168,15 +169,7 @@ public class UserInterface {
             }
 
             if (memberType == MemberType.COMPETITIVE) {
-
-                Discipline discipline = readDiscipline();
-
-                if (discipline == null) {
-                    showInvalidChoice();
-                    return;
-                }
-
-                disciplines = Set.of(discipline);
+                disciplines = readDisciplines();
             }
         }
 
@@ -410,6 +403,48 @@ public class UserInterface {
             case 4 -> Discipline.BREASTSTROKE;
             default -> null;
         };
+    }
+    private Set<Discipline> readDisciplines() {
+        Set<Discipline> disciplines = new HashSet<>();
+
+        while (true) {
+            System.out.println("\nValgte discipliner: " + disciplines);
+            System.out.println("1. Butterfly");
+            System.out.println("2. Crawl");
+            System.out.println("3. Rygcrawl");
+            System.out.println("4. Brystsvømning");
+            System.out.println("0. Afslut valg");
+
+            int choice = readInt("Indtast valg: ");
+
+            if (choice == 0) {
+                if (disciplines.isEmpty()) {
+                    System.out.println(RED + "Du skal vælge mindst én disciplin." + RESET);
+                    continue;
+                }
+
+                return disciplines;
+            }
+
+            Discipline discipline = switch (choice) {
+                case 1 -> Discipline.BUTTERFLY;
+                case 2 -> Discipline.CRAWL;
+                case 3 -> Discipline.BACKSTROKE;
+                case 4 -> Discipline.BREASTSTROKE;
+                default -> null;
+            };
+
+            if (discipline == null) {
+                showInvalidChoice();
+                continue;
+            }
+
+            if (disciplines.add(discipline)) {
+                System.out.println(GREEN + "Disciplin tilføjet." + RESET);
+            } else {
+                System.out.println(YELLOW + "Disciplinen er allerede valgt." + RESET);
+            }
+        }
     }
 
     private void registerCompetitionResult() {

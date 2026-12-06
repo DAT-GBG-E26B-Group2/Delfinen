@@ -425,4 +425,48 @@ class SwimmingClubTest {
         assertTrue(club.getMembers().isEmpty());
         assertEquals(1, club.getNextMemberId());
     }
+    @Test
+    void createsCompetitiveMemberWithMultipleDisciplines() {
+        // Arrange
+        Set<Discipline> disciplines = Set.of(
+                Discipline.CRAWL,
+                Discipline.BUTTERFLY
+        );
+
+        // Act
+        Member member = club.createMember(
+                "Anna Jensen",
+                date.minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                disciplines
+        );
+
+        // Assert
+        assertEquals(disciplines, member.getDisciplines());
+        assertEquals(2, member.getDisciplines().size());
+    }
+    @Test
+    void createsCompetitiveMemberWithAllFourDisciplines() {
+        // Arrange
+        Set<Discipline> disciplines = Set.of(
+                Discipline.CRAWL,
+                Discipline.BUTTERFLY,
+                Discipline.BACKSTROKE,
+                Discipline.BREASTSTROKE
+        );
+
+        // Act
+        Member member = club.createMember(
+                "Peter Hansen",
+                date.minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                disciplines
+        );
+
+        // Assert
+        assertEquals(disciplines, member.getDisciplines());
+        assertEquals(4, member.getDisciplines().size());
+    }
 }
