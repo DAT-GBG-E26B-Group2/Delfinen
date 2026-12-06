@@ -37,4 +37,3 @@ public class MembershipFee {
         return ACTIVE_60_PLUS_FEE;
     }
 }
-

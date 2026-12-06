@@ -208,6 +208,17 @@ public class SwimmingClub {
         this.nextMemberId = nextMemberId;
     }
 
+    // Remove member from list via id
+    public void removeMember(int memberId) {
+        members.remove(findMember(memberId));
+
+        payments.removeIf(payment -> payment.getMemberId() == memberId);
+
+        trainingResults.removeIf(result -> result.getMemberId() == memberId);
+
+        competitionResults.removeIf(result -> result.getMemberId() == memberId);
+    }
+
     public List<TrainingResult> getTrainingResultsForMember(int memberId) {
         List<TrainingResult> results = new ArrayList<>();
         for (TrainingResult result : trainingResults) {
