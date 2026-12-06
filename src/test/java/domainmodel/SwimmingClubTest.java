@@ -6,15 +6,17 @@ import domainmodel.enums.AgeGroup;
 import domainmodel.enums.Discipline;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import java.util.Set;
+
 class SwimmingClubTest {
     private final SwimmingClub club = new SwimmingClub();
     private final LocalDate date = LocalDate.of(2026, 11, 29);
@@ -100,53 +102,6 @@ class SwimmingClubTest {
         assertTrue(club.getMembersInArrears(year).isEmpty());
     }
 
-
-    @Test
-    void removesCorrectMember() {
-        // Arrange
-        addActiveMember(1);
-        addActiveMember(2);
-
-        // Act
-        club.removeMember(1);
-
-        // Assert
-        assertNull(club.findMember(1));
-        assertNotNull(club.findMember(2));
-        assertEquals(1, club.getMembers().size());
-    }
-    @Test
-    void removesAssociatedPayments() {
-        // Arrange
-        addActiveMember(1);
-        addActiveMember(2);
-
-        int year = date.getYear();
-
-        // Registrer betalinger
-        club.registerPayment(1, 2025);
-        club.registerPayment(1, 2026);
-        club.registerPayment(2, 2026);
-        // Act
-        club.removeMember(1);
-        // Assert
-        assertEquals(1, club.getPayments().size());
-        assertEquals(2, club.getPayments().get(0).getMemberId());
-    }
-    @Test
-    void removalDoesNotChangeNextMemberId() {
-        // Arrange
-        addActiveMember(1);
-        addActiveMember(2);
-        club.setNextMemberId(3);
-
-        // Act
-        club.removeMember(1);
-
-        // Assert
-        assertEquals(3, club.getNextMemberId());
-    }
-
     //Check that we have Junior and Senior teams
     @Test
     void swimmingTeamsAreSeparatedByAgeGroup() {
@@ -178,6 +133,37 @@ class SwimmingClubTest {
                 List.of(senior),
                 club.getSwimmingTeam(AgeGroup.SENIOR)
         );
+    }
+
+    //Check that recreational members are excluded
+    @Test
+    void recreationalMembersAreExcludedFromSwimmingTeams() {
+        Member member = new Member(
+                1, "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL
+        );
+
+        club.getMembers().add(member);
+
+        assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
+        assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
+    }
+
+    @Test
+    void passiveMembersAreExcludedFromSwimmingTeams() {
+        Member member = new Member(
+                1, "Peter Hansen",
+                LocalDate.now().minusYears(25),
+                MembershipStatus.PASSIVE,
+                null
+        );
+
+        club.getMembers().add(member);
+
+        assertTrue(club.getSwimmingTeam(AgeGroup.JUNIOR).isEmpty());
+        assertTrue(club.getSwimmingTeam(AgeGroup.SENIOR).isEmpty());
     }
 
     @Test
@@ -257,6 +243,400 @@ class SwimmingClubTest {
         }
         assertTrue(club.getTrainingResults().isEmpty());
     }
+
+    @Test
+    void competitionRegistrationKeepsEveryResultAndItsDetails() {
+        addCompetitiveSwimmer(1);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 62.50, "Klubmesterskab", 3);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date.plusDays(2), 64, "Vintercup", 4);
+        assertEquals(2, club.getCompetitionResults().size());
+        CompetitionResult first = club.getCompetitionResults().getFirst();
+        assertEquals(1, first.getMemberId());
+        assertEquals(Discipline.CRAWL, first.getDiscipline());
+        assertEquals(date, first.getDate());
+        assertEquals(62.50, first.getTime());
+        assertEquals("Klubmesterskab", first.getEventName());
+        assertEquals(3, first.getPlacement());
+    }
+
+    @Test
+    void invalidCompetitionResultsAreRejectedBeforeSaving() {
+        addCompetitiveSwimmer(1);
+        for (String invalidName : new String[]{null, " ", "DM;finale", "DM\nfinale"}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, invalidName, 1));
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, "DM", 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, null, 62, "DM", 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.CRAWL, date, Double.NaN, "DM", 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> club.registerCompetitionResult(1, Discipline.BACKSTROKE, date, 62, "DM", 1));
+        assertTrue(club.getCompetitionResults().isEmpty());
+    }
+
+    @Test
+    void swimmerOverviewShowsOnlyTheirCurrentBestInEachDiscipline() {
+        addCompetitiveSwimmer(1);
+        addCompetitiveSwimmer(2);
+        club.registerTrainingTime(1, Discipline.CRAWL, date, 64);
+        club.registerTrainingTime(2, Discipline.CRAWL, date, 70);
+        club.registerTrainingTime(1, Discipline.CRAWL, date.plusDays(1), 62);
+        club.registerTrainingTime(1, Discipline.BUTTERFLY, date, 75);
+
+        List<TrainingResult> results = club.getTrainingResultsForMember(1);
+        assertEquals(2, results.size());
+        assertTrue(results.stream().anyMatch(r -> r.getDiscipline() == Discipline.CRAWL
+                && r.getTime() == 62 && r.getDate().equals(date.plusDays(1))));
+        assertTrue(results.stream().anyMatch(r -> r.getDiscipline() == Discipline.BUTTERFLY
+                && r.getTime() == 75 && r.getDate().equals(date)));
+    }
+
+    @Test
+    void swimmerOverviewIncludesAllThreeOfTheirCompetitionResults() {
+        addCompetitiveSwimmer(1);
+        addCompetitiveSwimmer(2);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 62, "DM", 3);
+        club.registerCompetitionResult(2, Discipline.CRAWL, date, 60, "DM", 1);
+        club.registerCompetitionResult(1, Discipline.CRAWL, date, 61, "Finale", 2);
+        club.registerCompetitionResult(1, Discipline.BUTTERFLY, date, 73, "Cup", 4);
+        List<CompetitionResult> results = club.getCompetitionResultsForMember(1);
+        assertEquals(List.of("DM", "Finale", "Cup"),
+                results.stream().map(CompetitionResult::getEventName).toList());
+        assertTrue(results.stream().allMatch(r -> r.getMemberId() == 1));
+    }
+
+    @Test
+    void swimmerWithoutResultsHasTwoEmptyLists() {
+        addCompetitiveSwimmer(1);
+        assertTrue(club.getTrainingResultsForMember(1).isEmpty());
+        assertTrue(club.getCompetitionResultsForMember(1).isEmpty());
+    }
+
+    // Check that only the five fastest swimmers are returned
+    @Test
+    void returnsFiveFastestSwimmers() {
+        // Arrange
+        double[] times = {65.42, 59.82, 72.15, 57.43, 63.21, 61.32};
+
+        for (int i = 0; i < times.length; i++) {
+            Member member = new Member(
+                    i + 1,
+                    "Swimmer " + (i + 1),
+                    LocalDate.now().minusYears(20),
+                    MembershipStatus.ACTIVE,
+                    MemberType.COMPETITIVE,
+                    Set.of(Discipline.CRAWL)
+            );
+
+            club.getMembers().add(member);
+
+            club.getTrainingResults().add(new TrainingResult(
+                    member.getMemberId(),
+                    Discipline.CRAWL,
+                    LocalDate.now(),
+                    times[i]
+            ));
+        }
+
+        // Act
+        List<TrainingResult> results =
+                club.getTopFiveSwimmers(AgeGroup.SENIOR, Discipline.CRAWL);
+
+        // Assert
+        assertEquals(5, results.size());
+        assertEquals(57.43, results.get(0).getTime());
+        assertEquals(59.82, results.get(1).getTime());
+        assertEquals(61.32, results.get(2).getTime());
+        assertEquals(63.21, results.get(3).getTime());
+        assertEquals(65.42, results.get(4).getTime());
+    }
+
+    // Check that junior and senior swimmers are ranked separately
+    @Test
+    void filtersByAgeGroup() {
+        // Arrange
+        Member junior = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+        Member senior = new Member(
+                2,
+                "Peter Hansen",
+                LocalDate.now().minusYears(18),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+
+        club.getMembers().add(junior);
+        club.getMembers().add(senior);
+
+        TrainingResult juniorResult = new TrainingResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.now(),
+                65.42
+        );
+
+        TrainingResult seniorResult = new TrainingResult(
+                2,
+                Discipline.CRAWL,
+                LocalDate.now(),
+                59.82
+        );
+
+        club.getTrainingResults().add(juniorResult);
+        club.getTrainingResults().add(seniorResult);
+
+        // Act
+        List<TrainingResult> juniorResults =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.CRAWL);
+
+        List<TrainingResult> seniorResults =
+                club.getTopFiveSwimmers(AgeGroup.SENIOR, Discipline.CRAWL);
+
+        // Assert
+        assertEquals(List.of(juniorResult), juniorResults);
+        assertEquals(List.of(seniorResult), seniorResults);
+    }
+
+    // Check that only results for selected discipline are returned
+    @Test
+    void filtersByDiscipline() {
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL, Discipline.BUTTERFLY)
+        );
+
+
+
+        club.getMembers().add(member);
+
+        TrainingResult crawlResult = new TrainingResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.now(),
+                65.42
+        );
+
+        TrainingResult butterflyResult = new TrainingResult(
+                1,
+                Discipline.BUTTERFLY,
+                LocalDate.now(),
+                72.15
+        );
+
+        club.getTrainingResults().add(crawlResult);
+        club.getTrainingResults().add(butterflyResult);
+
+        // Act
+        List<TrainingResult> crawlResults =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.CRAWL);
+
+        List<TrainingResult> butterflyResults =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.BUTTERFLY);
+
+        // Assert
+        assertEquals(List.of(crawlResult), crawlResults);
+        assertEquals(List.of(butterflyResult), butterflyResults);
+    }
+
+    // Check that only active competitive swimmers are ranked
+    @Test
+    void excludesNonCompetitiveMembers() {
+        // Arrange
+        Member competitive = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.now().minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+        Member recreational = new Member(
+                2,
+                "Peter Hansen",
+                LocalDate.now().minusYears(25),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL
+        );
+
+        Member passive = new Member(
+                3,
+                "Lars Nielsen",
+                LocalDate.now().minusYears(30),
+                MembershipStatus.PASSIVE,
+                null
+        );
+
+
+        club.getMembers().add(competitive);
+        club.getMembers().add(recreational);
+        club.getMembers().add(passive);
+
+        TrainingResult competitiveResult = new TrainingResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.now(),
+                65.42
+        );
+
+        club.getTrainingResults().add(competitiveResult);
+
+        club.getTrainingResults().add(new TrainingResult(
+                2,
+                Discipline.CRAWL,
+                LocalDate.now().minusMonths(1),
+                59.82
+        ));
+
+        club.getTrainingResults().add(new TrainingResult(
+                3,
+                Discipline.CRAWL,
+                LocalDate.now().minusMonths(1),
+                57.43
+        ));
+
+        // Act
+        List<TrainingResult> results =
+                club.getTopFiveSwimmers(AgeGroup.SENIOR, Discipline.CRAWL);
+
+        // Assert
+        assertEquals(List.of(competitiveResult), results);
+    }
+
+    // Check that results from inactive disciplines are excluded
+    @Test
+    void excludesInactiveDisciplines() {
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.BUTTERFLY)
+        );
+
+
+        club.getMembers().add(member);
+
+        TrainingResult crawlResult = new TrainingResult(
+                1,
+                Discipline.CRAWL,
+                LocalDate.now().minusMonths(1),
+                65.42
+        );
+
+        TrainingResult butterflyResult = new TrainingResult(
+                1,
+                Discipline.BUTTERFLY,
+                LocalDate.now(),
+                72.15
+        );
+
+        club.getTrainingResults().add(crawlResult);
+        club.getTrainingResults().add(butterflyResult);
+
+        // Act
+        List<TrainingResult> crawlResults =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.CRAWL);
+
+        List<TrainingResult> butterflyResults =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.BUTTERFLY);
+
+        // Assert
+        assertTrue(crawlResults.isEmpty());
+        assertEquals(List.of(butterflyResult), butterflyResults);
+    }
+
+    // Check that an empty list is returned when no result
+    @Test
+    void returnsEmptyListWithoutResults() {
+        // Arrange
+        Member member = new Member(
+                1,
+                "Anna Jensen",
+                LocalDate.now().minusYears(17),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+
+        club.getMembers().add(member);
+
+        // Act
+        List<TrainingResult> results =
+                club.getTopFiveSwimmers(AgeGroup.JUNIOR, Discipline.CRAWL);
+
+        // Assert
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void removesCorrectMember() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+
+        // Act
+        club.removeMember(1);
+
+        // Assert
+        assertNull(club.findMember(1));
+        assertNotNull(club.findMember(2));
+        assertEquals(1, club.getMembers().size());
+    }
+
+    @Test
+    void removesAssociatedPayments() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+
+        int year = date.getYear();
+
+        // Registrer betalinger
+        club.registerPayment(1, 2025);
+        club.registerPayment(1, 2026);
+        club.registerPayment(2, 2026);
+        // Act
+        club.removeMember(1);
+        // Assert
+        assertEquals(1, club.getPayments().size());
+        assertEquals(2, club.getPayments().get(0).getMemberId());
+    }
+
+    @Test
+    void removalDoesNotChangeNextMemberId() {
+        // Arrange
+        addActiveMember(1);
+        addActiveMember(2);
+        club.setNextMemberId(3);
+
+        // Act
+        club.removeMember(1);
+
+        // Assert
+        assertEquals(3, club.getNextMemberId());
+    }
+
     @Test
     void removesAssociatedTrainingResults() {
         // Arrange
@@ -274,6 +654,7 @@ class SwimmingClubTest {
         assertEquals(1, club.getTrainingResults().size());
         assertEquals(2, club.getTrainingResults().getFirst().getMemberId());
     }
+
     @Test
     void removesAssociatedCompetitionResults() {
         // Arrange

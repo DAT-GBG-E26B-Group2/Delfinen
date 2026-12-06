@@ -1,6 +1,8 @@
 package ui;
 
 import domainmodel.Controller;
+import domainmodel.CompetitionResult;
+import domainmodel.TrainingResult;
 import domainmodel.Member;
 import domainmodel.enums.Discipline;
 import domainmodel.enums.MembershipStatus;
@@ -389,7 +391,7 @@ public class UserInterface {
         }
         System.out.println("Medlemmer der mangler at betale for i år:");
         for (Member member : members) {
-            System.out.println(member.getMemberId() + " – " + member.getName());
+            System.out.println(member.getMemberId() + " – " + member.getName() + " – " + controller.calculateFee(member) + " kr.");
         }
     }
 
@@ -486,7 +488,63 @@ public class UserInterface {
             switch (choice) {
                 case "1" -> showSwimmingTeams();
                 case "2" -> registerTrainingTime();
-                case "3", "4", "5" -> showNotImplemented();
+                case "3" -> registerCompetitionResult();
+                case "4" -> showMemberResults();
+                case "5" -> showTopFiveMenu();
+                case "0" -> running = false;
+                default -> showInvalidChoice();
+            }
+        }
+    }
+
+    // Displays the top five menu
+    private void showTopFiveMenu() {
+        boolean running = true;
+
+        while (running) {
+            showHeader("TOP 5");
+
+            System.out.println("1. Top 5 for juniorer");
+            System.out.println("2. Top 5 for seniorer");
+            System.out.println();
+            System.out.println("0. Tilbage");
+
+            showFooter();
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> showDisciplineMenu(AgeGroup.JUNIOR);
+                case "2" -> showDisciplineMenu(AgeGroup.SENIOR);
+                case "0" -> running = false;
+                default -> showInvalidChoice();
+            }
+        }
+    }
+
+    // Displays the discipline menu for the selected age group
+    private void showDisciplineMenu(AgeGroup ageGroup) {
+        boolean running = true;
+
+        while (running) {
+            showHeader("VÆLG DISCIPLIN");
+
+            System.out.println("1. Butterfly");
+            System.out.println("2. Crawl");
+            System.out.println("3. Backstroke");
+            System.out.println("4. Breaststroke");
+            System.out.println();
+            System.out.println("0. Tilbage");
+
+            showFooter();
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> showTopFiveSwimmers(ageGroup, Discipline.BUTTERFLY);
+                case "2" -> showTopFiveSwimmers(ageGroup, Discipline.CRAWL);
+                case "3" -> showTopFiveSwimmers(ageGroup, Discipline.BACKSTROKE);
+                case "4" -> showTopFiveSwimmers(ageGroup, Discipline.BREASTSTROKE);
                 case "0" -> running = false;
                 default -> showInvalidChoice();
             }
@@ -495,14 +553,7 @@ public class UserInterface {
 
     private void registerTrainingTime() {
         int memberId = readInt("Medlemsnummer: ");
-        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
-        Discipline discipline = switch (readInt("Disciplin: ")) {
-            case 1 -> Discipline.BUTTERFLY;
-            case 2 -> Discipline.CRAWL;
-            case 3 -> Discipline.BACKSTROKE;
-            case 4 -> Discipline.BREASTSTROKE;
-            default -> null;
-        };
+        Discipline discipline = readDiscipline();
         if (discipline == null) {
             showInvalidChoice();
             return;
@@ -524,6 +575,80 @@ public class UserInterface {
             System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 65.32.");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    private Discipline readDiscipline() {
+        System.out.println("1. Butterfly  2. Crawl  3. Rygcrawl  4. Brystsvømning");
+        return switch (readInt("Disciplin: ")) {
+            case 1 -> Discipline.BUTTERFLY;
+            case 2 -> Discipline.CRAWL;
+            case 3 -> Discipline.BACKSTROKE;
+            case 4 -> Discipline.BREASTSTROKE;
+            default -> null;
+        };
+    }
+
+    private void registerCompetitionResult() {
+        int memberId = readInt("Medlemsnummer: ");
+        System.out.print("Stævnets navn: ");
+        String eventName = scanner.nextLine().trim();
+        Discipline discipline = readDiscipline();
+        if (discipline == null) {
+            showInvalidChoice();
+            return;
+        }
+
+        try {
+            System.out.print("Stævnedato (dd-mm-åååå): ");
+            LocalDate date = LocalDate.parse(scanner.nextLine().trim(), DATE_FORMAT);
+            System.out.print("Tid i sekunder (fx 62.50): ");
+            double time = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            int placement = readInt("Placering: ");
+            controller.registerCompetitionResult(memberId, discipline, date, time, eventName, placement);
+            System.out.println("Stævneresultat registreret.");
+        } catch (DateTimeParseException e) {
+            System.out.println("Ugyldig dato. Skriv fx 28-11-2026.");
+        } catch (NumberFormatException e) {
+            System.out.println("Ugyldig tid. Skriv tiden i sekunder, fx 62.50.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void showMemberResults() {
+        int memberId = readInt("Medlemsnummer: ");
+        Member member = controller.findMember(memberId);
+        if (member == null) {
+            System.out.println("Der er intet medlem med nummer " + memberId + ".");
+            return;
+        }
+
+        showHeader("RESULTATER – " + member.getName());
+        List<TrainingResult> training = controller.getTrainingResultsForMember(memberId);
+        List<CompetitionResult> competitions = controller.getCompetitionResultsForMember(memberId);
+        if (training.isEmpty() && competitions.isEmpty()) {
+            System.out.println("Der er ingen resultater for medlemmet endnu.");
+            return;
+        }
+
+        System.out.println("Bedste træningstider:");
+        if (training.isEmpty()) {
+            System.out.println("Ingen træningstider.");
+        }
+        for (TrainingResult result : training) {
+            System.out.println(result.getDiscipline() + " – " + formatTime(result.getTime())
+                    + " – " + result.getDate().format(DATE_FORMAT));
+        }
+
+        System.out.println("Stævneresultater:");
+        if (competitions.isEmpty()) {
+            System.out.println("Ingen stævneresultater.");
+        }
+        for (CompetitionResult result : competitions) {
+            System.out.println(result.getEventName() + " – " + result.getDate().format(DATE_FORMAT)
+                    + " – " + result.getDiscipline() + " – " + formatTime(result.getTime())
+                    + " – placering " + result.getPlacement());
         }
     }
 
@@ -554,6 +679,35 @@ public class UserInterface {
             System.out.println("Discipliner: " +member.getDisciplines());
             System.out.println();
         }
+    }
+
+    // Displays the five fastest swimmers
+    private void showTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        List<TrainingResult> results = controller.getTopFiveSwimmers(ageGroup, discipline);
+
+        showHeader("TOP 5 - " + ageGroup + " - " + discipline);
+
+        if (results.isEmpty()) {
+            System.out.println("Ingen træningsresultater fundet.");
+        } else {
+            int position = 1;
+
+            for (TrainingResult result : results) {
+                Member member = controller.findMember(result.getMemberId());
+
+                System.out.println(position + ". " + member.getName()
+                        + " - " + formatTime(result.getTime())
+                        + " - " + result.getDate().format(DATE_FORMAT));
+
+                position++;
+            }
+        }
+
+        System.out.println();
+        System.out.println("Tryk Enter for at fortsætte.");
+        scanner.nextLine();
     }
 
     private void showHeader(String title) {
