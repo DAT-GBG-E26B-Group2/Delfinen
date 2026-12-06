@@ -159,7 +159,7 @@ public class UserInterface {
         }
         System.out.println("Medlemmer der mangler at betale for i år:");
         for (Member member : members) {
-            System.out.println(member.getMemberId() + " – " + member.getName());
+            System.out.println(member.getMemberId() + " – " + member.getName() + " – " + controller.calculateFee(member) + " kr.");
         }
     }
 
