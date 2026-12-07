@@ -23,9 +23,17 @@ class MembershipFeeTest {
             "PASSIVE, 2008-11-24, 500",
             "PASSIVE, 1966-11-24, 500"
     })
+
     void calculatesAnnualFee(MembershipStatus status, LocalDate birthDate, int expectedFee) {
+        MemberType memberType;
+
+        if (status == MembershipStatus.PASSIVE) {
+            memberType = null;
+        } else {
+            memberType = MemberType.RECREATIONAL;
+        }
         Member member = new Member(
-                1, "Alex", birthDate, status, MemberType.RECREATIONAL
+                1, "Alex", birthDate, status, memberType
         );
 
         int actualFee = MembershipFee.calculate(member, DATE);
