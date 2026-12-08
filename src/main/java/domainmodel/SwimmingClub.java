@@ -6,6 +6,10 @@ import domainmodel.enums.Discipline;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import domainmodel.enums.MembershipStatus;
+import java.util.Set;
+import java.util.Comparator;
 
 //Manages the swimming club's members, payments and swimming results.
 public class SwimmingClub {
@@ -40,6 +44,35 @@ public class SwimmingClub {
             }
         }
         return null;
+    }
+    // Creates a new member with a unique ID
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines) {
+
+        if (name == null || name.isBlank() || name.contains(";")) {
+            throw new IllegalArgumentException("Ugyldigt navn.");
+        }
+
+        if (dateOfBirth == null || dateOfBirth.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Ugyldig fødselsdato.");
+        }
+
+        Member member = new Member(
+                nextMemberId,
+                name.trim(),
+                dateOfBirth,
+                membershipStatus,
+                memberType,
+                disciplines
+        );
+
+        members.add(member);
+        nextMemberId++;
+
+        return member;
     }
 
     public int calculateExpectedAnnualIncome(LocalDate date) {
@@ -153,6 +186,34 @@ public class SwimmingClub {
         }
     }
 
+    // Returns the five fastest swimmers for an age group and discipline
+    public List<TrainingResult> getTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        List<TrainingResult> results = new ArrayList<>();
+
+        for (TrainingResult result : trainingResults) {
+            Member member = findMember(result.getMemberId());
+
+            if (member != null
+                    && member.isCompetitive()
+                    && member.getAgeGroup() == ageGroup
+                    && member.getDisciplines().contains(discipline)
+                    && result.getDiscipline() == discipline) {
+
+                results.add(result);
+            }
+        }
+
+        results.sort(Comparator.comparingDouble(TrainingResult::getTime));
+
+        if (results.size() > 5) {
+            return new ArrayList<>(results.subList(0, 5));
+        }
+
+        return results;
+    }
+
     // Getters
     public List<Member> getMembers() {
         return members;
@@ -177,6 +238,17 @@ public class SwimmingClub {
     // Setter
     public void setNextMemberId(int nextMemberId) {
         this.nextMemberId = nextMemberId;
+    }
+
+    // Remove member from list via id
+    public void removeMember(int memberId) {
+        members.remove(findMember(memberId));
+
+        payments.removeIf(payment -> payment.getMemberId() == memberId);
+
+        trainingResults.removeIf(result -> result.getMemberId() == memberId);
+
+        competitionResults.removeIf(result -> result.getMemberId() == memberId);
     }
 
     public List<TrainingResult> getTrainingResultsForMember(int memberId) {

@@ -1,15 +1,18 @@
 package domainmodel;
 
 import datasource.FileHandler;
+import domainmodel.enums.Discipline;
 import domainmodel.enums.MembershipStatus;
 import domainmodel.enums.AgeGroup;
-import domainmodel.enums.Discipline;
 
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import java.util.Set;
 
 public class Controller {
+
     private final SwimmingClub swimmingClub;
     private final FileHandler fileHandler;
 
@@ -34,6 +37,26 @@ public class Controller {
         fileHandler.loadTrainingResults(swimmingClub);
         fileHandler.loadCompetitionResults(swimmingClub);
     }
+    // Creates and saves a new member
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines)
+            throws FileNotFoundException {
+
+        Member member = swimmingClub.createMember(
+                name,
+                dateOfBirth,
+                membershipStatus,
+                memberType,
+                disciplines
+        );
+
+        saveData();
+
+        return member;
+    }
 
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
@@ -45,6 +68,80 @@ public class Controller {
     // Returns all members of the swimming club
     public List<Member> getMembers() {
         return swimmingClub.getMembers();
+    }
+
+
+    // Removes members via id
+    public void removeMember(int memberId) throws FileNotFoundException {
+        swimmingClub.removeMember(memberId);
+        saveData();
+    }
+
+    // Edits member's name
+    public void editMemberName(int memberId, String name) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+        if (member != null) {
+            member.setName(name);
+            saveData();
+        }
+    }
+
+    // Edits member's date of birth
+    public void editDateOfBirth(int memberId, LocalDate dateOfBirth) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+        if (member != null) {
+            member.setDateOfBirth(dateOfBirth);
+            saveData();
+        }
+    }
+
+    // Changes member to passive
+    public void changeMemberToPassive(int memberId) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+
+        if (member != null) {
+            member.changeToPassive();
+            saveData();
+        }
+    }
+
+    // Changes member to recreational
+    public void changeMemberToRecreational(int memberId) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+
+        if (member != null) {
+            member.changeToRecreational();
+            saveData();
+        }
+    }
+
+    // Changes member to competitive
+    public void changeMemberToCompetitive(int memberId, Discipline discipline)
+            throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+
+        if (member != null) {
+            member.changeToCompetitive(discipline);
+            saveData();
+        }
+    }
+
+    // Adds member discipline
+    public void addMemberDiscipline(int memberId, Discipline discipline) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+        if (member != null) {
+            member.addDisciplines(discipline);
+            saveData();
+        }
+    }
+
+    // Removes member discipline
+    public void removeMemberDiscipline(int memberId, Discipline discipline) throws FileNotFoundException {
+        Member member = swimmingClub.findMember(memberId);
+        if (member != null) {
+            member.removeDisciplines(discipline);
+            saveData();
+        }
     }
 
     public Member findMember(int memberId) {
@@ -74,7 +171,6 @@ public class Controller {
     public int calculateFee(MembershipStatus status, LocalDate birthDate) {
         return MembershipFee.calculate(status, birthDate, LocalDate.now());
     }
-
     public List<Member> getSwimmingTeam(AgeGroup ageGroup) {
         return swimmingClub.getSwimmingTeam(ageGroup);
     }
@@ -94,5 +190,12 @@ public class Controller {
 
     public List<CompetitionResult> getCompetitionResultsForMember(int memberId) {
         return swimmingClub.getCompetitionResultsForMember(memberId);
+    }
+
+    // Returns the five fastest swimmers for an age group and discipline
+    public List<TrainingResult> getTopFiveSwimmers(
+            AgeGroup ageGroup, Discipline discipline) {
+
+        return swimmingClub.getTopFiveSwimmers(ageGroup, discipline);
     }
 }
