@@ -7,7 +7,6 @@ import domainmodel.Member;
 import domainmodel.enums.Discipline;
 import domainmodel.enums.MembershipStatus;
 import domainmodel.enums.AgeGroup;
-import domainmodel.enums.Discipline;
 import domainmodel.enums.MemberType;
 
 import java.io.FileNotFoundException;
@@ -96,7 +95,7 @@ public class UserInterface {
 
             switch (choice) {
                 case "1" -> createMember();
-                case "2" -> showNotImplemented();
+                case "2" -> showAllMembers();
                 case "3" -> editMember();
                 case "4" -> removeMember();
                 case "0" -> running = false;
@@ -104,6 +103,23 @@ public class UserInterface {
             }
         }
     }
+    private void showAllMembers() {
+        showHeader("Alle medlemmer");
+        List<Member> members = controller.getMembers();
+        if (members.isEmpty()) {
+            System.out.println(YELLOW + "Der er ingen medlemmer." + RESET);
+            return;
+        }
+        for (Member member : members) {
+            showHeader("Medlem: " + member.getMemberId());
+            System.out.println("Navn: " + member.getName());
+            System.out.println("Alder: " + member.getAge());
+            System.out.println("Alders gruppe: " + member.getAgeGroup());
+            System.out.println("Medlems status: " + member.getMembershipStatus());
+            System.out.println("Medlems discipliner: " + member.getDisciplines());
+        }
+    }
+
     // Displays editMember
     private void editMember() {
         showHeader("REDIGER MEDLEM");
@@ -151,6 +167,7 @@ public class UserInterface {
             }
         }
     }
+
     // Displays editName
     private void editName(int memberId) {
         System.out.print("Indtast nyt navn(Efterlad blank for at retunere): ");
@@ -193,6 +210,7 @@ public class UserInterface {
             System.out.println(RED + "Ugyldig dato" + RESET);
         }
     }
+
     private void editMembershipForm(int memberId) {
         System.out.println("1. Passiv");
         System.out.println("2. Aktiv motionist");
@@ -248,6 +266,7 @@ public class UserInterface {
                     "Ugyldig disciplin eller medlemsform." + RESET);
         }
     }
+
     // Displays addDiscipline
     private void addDiscipline(int memberId) {
         System.out.print("Indtast ønskede disciplin: BUTTERFLY; CRAWL; BACKSTROKE; BREASTSTROKE - (Efterlad blank for at retunere): ");
@@ -273,6 +292,7 @@ public class UserInterface {
             System.out.println(RED + e.getMessage() + RESET);
         }
     }
+
     // Displays removeDiscipline
     private void removeDiscipline(int memberId) {
         System.out.print("Indtast ønskede disciplin: BUTTERFLY; CRAWL; BACKSTROKE; BREASTSTROKE - (Efterlad blank for at retunere): ");
@@ -298,6 +318,7 @@ public class UserInterface {
             System.out.println(RED + e.getMessage() + RESET);
         }
     }
+
     private void removeMember () {
         showHeader("SLET MEDLEM");
         System.out.print("Indtast medlems-ID (Enter for at annullere): ");
@@ -332,8 +353,8 @@ public class UserInterface {
             System.out.println(RED + "Kunne ikke gemme ændringen" + RESET);
         }
     }
-    // Displays the treasurer menu
 
+    // Displays the treasurer menu
     private void createMember() {
 
         showHeader("OPRET MEDLEM");

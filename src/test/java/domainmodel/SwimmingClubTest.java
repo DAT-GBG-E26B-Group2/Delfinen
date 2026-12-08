@@ -315,6 +315,33 @@ class SwimmingClubTest {
         assertTrue(club.getTrainingResultsForMember(1).isEmpty());
         assertTrue(club.getCompetitionResultsForMember(1).isEmpty());
     }
+    @Test
+    void emptyClubHasNoMembers() {
+        assertTrue(club.getMembers().isEmpty());
+    }
+    @Test
+    void returnsAllMembers() {
+        Member first = new Member(
+                1, "Peter",
+                LocalDate.of(2000, 5, 12),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL
+        );
+
+        Member second = new Member(
+                2, "Anna",
+                LocalDate.of(2010, 3, 15),
+                MembershipStatus.PASSIVE,
+                null
+        );
+
+        club.getMembers().add(first);
+        club.getMembers().add(second);
+
+        assertEquals(2, club.getMembers().size());
+        assertTrue(club.getMembers().contains(first));
+        assertTrue(club.getMembers().contains(second));
+    }
 
     // Check that only the five fastest swimmers are returned
     @Test
