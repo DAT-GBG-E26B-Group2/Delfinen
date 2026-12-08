@@ -110,7 +110,7 @@ public class UserInterface {
             System.out.println(YELLOW + "Der er ingen medlemmer." + RESET);
             return;
         }
-        for (Member member : members){
+        for (Member member : members) {
             showHeader("Medlem: " + member.getMemberId());
             System.out.println("Navn: " + member.getName());
             System.out.println("Alder: " + member.getAge());
