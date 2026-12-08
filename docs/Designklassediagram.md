@@ -20,6 +20,9 @@ classDiagram
             -showChairmanMenu() void
             -showTreasurerMenu() void
             -showCoachMenu() void
+            -showTopFiveMenu() void
+            -showDisciplineMenu(AgeGroup ageGroup) void
+            -showSwimmingTeam(AgeGroup ageGroup, String teamName) void
             -createMember() void
             -showAllMembers() void
             -readDisciplines() Set~Discipline~
@@ -75,6 +78,7 @@ classDiagram
             -List~CompetitionResult~ competitionResults
             -int nextMemberId
             +createMember(String name, LocalDate dateOfBirth, MembershipStatus membershipStatus, MemberType memberType, Set~Discipline~ disciplines) Member
+            -validateSwimResult(int memberId, Discipline discipline, LocalDate date, double time) void
             +getMembers() List~Member~
             +findMember(int memberId) Member
             +removeMember(int memberId) void
@@ -252,3 +256,7 @@ FileHandler ..> CompetitionResult
 - Programmet anvender ikke klassearv.
 - Betalinger og svømmeresultater er knyttet til medlemmer via `memberId` og ikke direkte objektreferencer.
 - JUnit-testklasser er ikke medtaget.
+- Pakken `enums` i diagrammet svarer til Java-pakken `domainmodel.enums`.
+- Kun de vigtigste afhængigheder er vist.
+- Passive medlemmer har ingen medlemstype eller discipliner.
+- Konkurrencesvømmere har mellem én og fire discipliner.
