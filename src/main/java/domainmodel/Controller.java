@@ -8,6 +8,8 @@ import domainmodel.enums.AgeGroup;
 import java.io.FileNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import java.util.Set;
 
 public class Controller {
 
@@ -35,6 +37,26 @@ public class Controller {
         fileHandler.loadTrainingResults(swimmingClub);
         fileHandler.loadCompetitionResults(swimmingClub);
     }
+    // Creates and saves a new member
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines)
+            throws FileNotFoundException {
+
+        Member member = swimmingClub.createMember(
+                name,
+                dateOfBirth,
+                membershipStatus,
+                memberType,
+                disciplines
+        );
+
+        saveData();
+
+        return member;
+    }
 
     // Saves member data to the file
     public void saveData() throws FileNotFoundException {
@@ -42,6 +64,10 @@ public class Controller {
         fileHandler.savePayments(swimmingClub);
         fileHandler.saveTrainingResults(swimmingClub);
         fileHandler.saveCompetitionResults(swimmingClub);
+    }
+    // Returns all members of the swimming club
+    public List<Member> getMembers() {
+        return swimmingClub.getMembers();
     }
 
 
