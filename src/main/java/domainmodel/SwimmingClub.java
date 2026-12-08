@@ -6,6 +6,9 @@ import domainmodel.enums.Discipline;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import domainmodel.enums.MemberType;
+import domainmodel.enums.MembershipStatus;
+import java.util.Set;
 import java.util.Comparator;
 
 //Manages the swimming club's members, payments and swimming results.
@@ -41,6 +44,35 @@ public class SwimmingClub {
             }
         }
         return null;
+    }
+    // Creates a new member with a unique ID
+    public Member createMember(String name,
+                               LocalDate dateOfBirth,
+                               MembershipStatus membershipStatus,
+                               MemberType memberType,
+                               Set<Discipline> disciplines) {
+
+        if (name == null || name.isBlank() || name.contains(";")) {
+            throw new IllegalArgumentException("Ugyldigt navn.");
+        }
+
+        if (dateOfBirth == null || dateOfBirth.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Ugyldig fødselsdato.");
+        }
+
+        Member member = new Member(
+                nextMemberId,
+                name.trim(),
+                dateOfBirth,
+                membershipStatus,
+                memberType,
+                disciplines
+        );
+
+        members.add(member);
+        nextMemberId++;
+
+        return member;
     }
 
     public int calculateExpectedAnnualIncome(LocalDate date) {

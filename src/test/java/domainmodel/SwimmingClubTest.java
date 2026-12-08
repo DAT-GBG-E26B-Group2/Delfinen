@@ -11,6 +11,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -682,5 +683,205 @@ class SwimmingClubTest {
         // Assert
         assertEquals(1, club.getCompetitionResults().size());
         assertEquals(2, club.getCompetitionResults().getFirst().getMemberId());
+    }
+
+    @Test
+    void createsRecreationalMember() {
+        Member member = club.createMember(
+                "Anders Jensen",
+                LocalDate.of(2005, 6, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL,
+                Set.of()
+        );
+
+        assertEquals(1, member.getMemberId());
+        assertEquals("Anders Jensen", member.getName());
+        assertEquals(LocalDate.of(2005, 6, 15), member.getDateOfBirth());
+        assertEquals(MembershipStatus.ACTIVE, member.getMembershipStatus());
+        assertEquals(MemberType.RECREATIONAL, member.getMemberType());
+        assertTrue(member.getDisciplines().isEmpty());
+        assertEquals(1, club.getMembers().size());
+        assertEquals(2, club.getNextMemberId());
+    }
+
+    @Test
+    void createsPassiveMember() {
+        Member member = club.createMember(
+                "Peter Hansen",
+                LocalDate.of(1980, 3, 10),
+                MembershipStatus.PASSIVE,
+                null,
+                Set.of()
+        );
+
+        assertEquals(MembershipStatus.PASSIVE, member.getMembershipStatus());
+        assertNull(member.getMemberType());
+        assertTrue(member.getDisciplines().isEmpty());
+        assertEquals(1, club.getMembers().size());
+    }
+
+    @Test
+    void createsCompetitiveMember() {
+        Member member = club.createMember(
+                "Anna Jensen",
+                LocalDate.of(2008, 4, 20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                Set.of(Discipline.CRAWL)
+        );
+
+        assertTrue(member.isCompetitive());
+        assertEquals(Set.of(Discipline.CRAWL), member.getDisciplines());
+        assertEquals(1, club.getMembers().size());
+    }
+
+    @Test
+    void membersWithSameNameReceiveUniqueIds() {
+        Member first = club.createMember(
+                "Anders Jensen",
+                LocalDate.of(2005, 6, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL,
+                Set.of()
+        );
+
+        Member second = club.createMember(
+                "Anders Jensen",
+                LocalDate.of(2005, 6, 15),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL,
+                Set.of()
+        );
+
+        assertEquals(first.getName(), second.getName());
+        assertNotEquals(first.getMemberId(), second.getMemberId());
+        assertEquals(1, first.getMemberId());
+        assertEquals(2, second.getMemberId());
+        assertEquals(2, club.getMembers().size());
+        assertEquals(3, club.getNextMemberId());
+    }
+
+    @Test
+    void rejectsFutureBirthDate() {
+        assertThrows(IllegalArgumentException.class, () ->
+                club.createMember(
+                        "Anders Jensen",
+                        LocalDate.now().plusDays(1),
+                        MembershipStatus.ACTIVE,
+                        MemberType.RECREATIONAL,
+                        Set.of()
+                )
+        );
+
+        assertTrue(club.getMembers().isEmpty());
+        assertEquals(1, club.getNextMemberId());
+    }
+
+    @Test
+    void rejectsInvalidMemberName() {
+        assertThrows(IllegalArgumentException.class, () ->
+                club.createMember(
+                        "Anders;Jensen",
+                        LocalDate.of(2005, 6, 15),
+                        MembershipStatus.ACTIVE,
+                        MemberType.RECREATIONAL,
+                        Set.of()
+                )
+        );
+
+        assertTrue(club.getMembers().isEmpty());
+        assertEquals(1, club.getNextMemberId());
+    }
+
+    @Test
+    void rejectsCompetitiveMemberWithoutDiscipline() {
+        assertThrows(IllegalArgumentException.class, () ->
+                club.createMember(
+                        "Anna Jensen",
+                        LocalDate.of(2008, 4, 20),
+                        MembershipStatus.ACTIVE,
+                        MemberType.COMPETITIVE,
+                        Set.of()
+                )
+        );
+
+        assertTrue(club.getMembers().isEmpty());
+        assertEquals(1, club.getNextMemberId());
+    }
+
+    @Test
+    void createsCompetitiveMemberWithMultipleDisciplines() {
+        // Arrange
+        Set<Discipline> disciplines = Set.of(
+                Discipline.CRAWL,
+                Discipline.BUTTERFLY
+        );
+
+        // Act
+        Member member = club.createMember(
+                "Anna Jensen",
+                date.minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                disciplines
+        );
+
+        // Assert
+        assertEquals(disciplines, member.getDisciplines());
+        assertEquals(2, member.getDisciplines().size());
+    }
+
+    @Test
+    void createsCompetitiveMemberWithAllFourDisciplines() {
+        // Arrange
+        Set<Discipline> disciplines = Set.of(
+                Discipline.CRAWL,
+                Discipline.BUTTERFLY,
+                Discipline.BACKSTROKE,
+                Discipline.BREASTSTROKE
+        );
+
+        // Act
+        Member member = club.createMember(
+                "Peter Hansen",
+                date.minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.COMPETITIVE,
+                disciplines
+        );
+
+        // Assert
+        assertEquals(disciplines, member.getDisciplines());
+        assertEquals(4, member.getDisciplines().size());
+    }
+    @Test
+    void deletedMemberIdsAreNeverReused() {
+        // Arrange
+        Member first = club.createMember(
+                "Anders Jensen",
+                date.minusYears(20),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL,
+                Set.of()
+        );
+
+        club.removeMember(first.getMemberId());
+
+        // Act
+        Member second = club.createMember(
+                "Peter Hansen",
+                date.minusYears(25),
+                MembershipStatus.ACTIVE,
+                MemberType.RECREATIONAL,
+                Set.of()
+        );
+
+        // Assert
+        assertNull(club.findMember(first.getMemberId()));
+        assertEquals(1, first.getMemberId());
+        assertEquals(2, second.getMemberId());
+        assertEquals(3, club.getNextMemberId());
+        assertEquals(1, club.getMembers().size());
     }
 }
